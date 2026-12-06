@@ -508,5 +508,5 @@ APP-Mentrafi2.0/
 Distributed under the **MIT License**. See `LICENSE` for more information.
 
 <div align="center">
-Built with ❤️ for Indian Direct Mutual Fund Investors.
+Built with 💖 for Indian Direct Mutual Fund Investors.
 </div>
