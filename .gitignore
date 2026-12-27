@@ -93,3 +93,16 @@ Thumbs.db
 .idea/
 .claude/
 .continue/
+
+# --- Signing keys and mobile credentials ---
+*.jks
+*.keystore
+*.p8
+*.cer
+*.mobileprovision
+
+# --- Duplicate / preview diagram exports (originals live in Mentrafiai/figures) ---
+/mentrafi_system_*.png
+Mentrafiai/figures/better_fig1_*
+Mentrafiai/figures/fig1_reference_exact.png
+Mentrafiai/figures/test_*
