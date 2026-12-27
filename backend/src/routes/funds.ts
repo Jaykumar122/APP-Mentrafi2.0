@@ -1,16 +1,34 @@
 import { Router } from "express";
 import pool from "../config/db";
-import { syncScheme, seedStarterFunds, syncAllFunds, syncAllFundsFast } from "../services/fundSync";
+import { authenticateToken } from "../middleware/auth";
+import { syncScheme, seedStarterFunds, syncAllFunds, syncAllFundsFast, isSyncRunning } from "../services/fundSync";
 import { syncFromAmfiOfficial, isAmfiSyncRunning } from "../services/amfiSync";
+import { cleanNavHistory, indexOnOrBefore, monthsBefore } from "../services/fundReturns";
 
 const router = Router();
+
+// scheme_code is an INTEGER column: anything else reached Postgres as NaN and
+// came back as a 500 ("invalid input syntax for type integer"). The caller sent
+// a bad value, so answer 400.
+function parseSchemeCode(raw: unknown): number | null {
+  const code = Number(raw);
+  return Number.isInteger(code) && code > 0 ? code : null;
+}
+
+// `%` and `_` are LIKE wildcards: a search for "%" matched every fund instead
+// of none. Escape them (and the escape character itself) so `q` is literal.
+function escapeLike(term: string): string {
+  return term.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
 
 // GET /api/funds?category=Equity&q=hdfc&schemeCode=120154&tenure=new&page=1&limit=20
 router.get("/", async (req, res) => {
   try {
     const { category, q, schemeCode, tenure } = req.query;
     const page = Math.max(1, Number(req.query.page) || 1);
-    const limit = Math.min(50, Number(req.query.limit) || 20);
+    // Math.min alone let a negative limit through to "LIMIT -1", which Postgres
+    // rejects; clamp the low end too.
+    const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20));
     const offset = (page - 1) * limit;
 
     // Enforce fiduciary invariant: only display currently active, live schemes
@@ -18,7 +36,11 @@ router.get("/", async (req, res) => {
     const values: any[] = [];
 
     if (schemeCode) {
-      values.push(Number(schemeCode));
+      const code = parseSchemeCode(schemeCode);
+      if (code === null) {
+        return res.status(400).json({ error: "schemeCode must be a positive integer" });
+      }
+      values.push(code);
       conditions.push(`f.scheme_code = $${values.length}`);
     }
     if (category && category !== "All") {
@@ -26,8 +48,8 @@ router.get("/", async (req, res) => {
       conditions.push(`f.category = $${values.length}`);
     }
     if (q) {
-      values.push(`%${(q as string).toLowerCase()}%`);
-      conditions.push(`LOWER(f.name) LIKE $${values.length}`);
+      values.push(`%${escapeLike(String(q).toLowerCase())}%`);
+      conditions.push(`LOWER(f.name) LIKE $${values.length} ESCAPE '\\'`);
     }
     if (tenure === "new") {
       // Funds launched less than 1 year ago or without full 1Y history
@@ -88,10 +110,14 @@ router.get("/", async (req, res) => {
 // GET /api/funds/:schemeCode/performance — 1M/3M/6M/1Y/3Y/5Y/10Y returns
 router.get("/:schemeCode/performance", async (req, res) => {
   try {
+    const schemeCode = parseSchemeCode(req.params.schemeCode);
+    if (schemeCode === null) {
+      return res.status(400).json({ error: "schemeCode must be a positive integer" });
+    }
     const result = await pool.query(
       `SELECT scheme_code, return_1m, return_3m, return_6m, return_1y, return_3y, return_5y, return_10y, updated_at
        FROM fund_performance WHERE scheme_code = $1`,
-      [req.params.schemeCode]
+      [schemeCode]
     );
     if (result.rows.length === 0) {
       return res.status(404).json({ error: "No performance data yet for this fund" });
@@ -104,21 +130,31 @@ router.get("/:schemeCode/performance", async (req, res) => {
 });
 
 // Cache for chart data: schemeCode -> { timestamp, raw }
+// Each entry holds a fund's whole NAV history, and there are ~38,000 schemes,
+// so the map is capped: without a bound it grows until the process runs out of
+// memory. Map keeps insertion order, so the oldest key is evicted first.
 const chartCache = new Map<string, { timestamp: number; raw: any[] }>();
 const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
+const CACHE_MAX_ENTRIES = 200;
 
-function parseMfapiDate(dateStr: string): Date {
-  const parts = dateStr.split("-");
-  if (parts.length === 3) {
-    return new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]));
+function cacheChart(schemeCode: string, raw: any[]) {
+  chartCache.delete(schemeCode);
+  chartCache.set(schemeCode, { timestamp: Date.now(), raw });
+  while (chartCache.size > CACHE_MAX_ENTRIES) {
+    const oldest = chartCache.keys().next();
+    if (oldest.done) break;
+    chartCache.delete(oldest.value);
   }
-  return new Date(dateStr);
 }
 
 // GET /api/funds/:schemeCode/nav-chart?range=1M|3M|6M|1Y|3Y|5Y|ALL
 router.get("/:schemeCode/nav-chart", async (req, res) => {
   try {
-    const schemeCode = req.params.schemeCode;
+    const parsedCode = parseSchemeCode(req.params.schemeCode);
+    if (parsedCode === null) {
+      return res.status(400).json({ error: "schemeCode must be a positive integer" });
+    }
+    const schemeCode = String(parsedCode);
     const range = ((req.query.range as string) || "1Y").toUpperCase();
 
     let rawData: { date: string; nav: string }[] = [];
@@ -131,12 +167,16 @@ router.get("/:schemeCode/nav-chart", async (req, res) => {
         const json = (await response.json()) as any;
         rawData = json.data || [];
         if (rawData.length > 0) {
-          chartCache.set(schemeCode, { timestamp: Date.now(), raw: rawData });
+          cacheChart(schemeCode, rawData);
         }
       }
     }
 
-    if (!rawData || rawData.length === 0) {
+    // Valid NAVs, oldest first, adjusted for unit splits: the same series the
+    // stored returns come from, so the chart's % matches them.
+    const { points } = cleanNavHistory(rawData);
+
+    if (points.length === 0) {
       const fundRes = await pool.query(
         "SELECT nav, nav_date FROM funds WHERE scheme_code = $1",
         [schemeCode]
@@ -160,48 +200,16 @@ router.get("/:schemeCode/nav-chart", async (req, res) => {
       });
     }
 
-    const latestDate = parseMfapiDate(rawData[0].date);
-    let cutoffDate: Date | null = new Date(latestDate);
+    // Start from the NAV on the range's start date (or the last one before it,
+    // if that day was a holiday), the same start the trailing returns use.
+    const RANGE_MONTHS: Record<string, number> = { "1M": 1, "3M": 3, "6M": 6, "1Y": 12, "3Y": 36, "5Y": 60 };
+    const months = RANGE_MONTHS[range];
+    const startIndex = months
+      ? Math.max(0, indexOnOrBefore(points, monthsBefore(points[points.length - 1].time, months)))
+      : 0;
 
-    if (range === "1M") {
-      cutoffDate.setMonth(cutoffDate.getMonth() - 1);
-    } else if (range === "3M") {
-      cutoffDate.setMonth(cutoffDate.getMonth() - 3);
-    } else if (range === "6M") {
-      cutoffDate.setMonth(cutoffDate.getMonth() - 6);
-    } else if (range === "1Y") {
-      cutoffDate.setFullYear(cutoffDate.getFullYear() - 1);
-    } else if (range === "3Y") {
-      cutoffDate.setFullYear(cutoffDate.getFullYear() - 3);
-    } else if (range === "5Y") {
-      cutoffDate.setFullYear(cutoffDate.getFullYear() - 5);
-    } else {
-      cutoffDate = null;
-    }
-
-    let filtered: { date: string; nav: number; time: number }[] = [];
-    for (let i = rawData.length - 1; i >= 0; i--) {
-      const d = parseMfapiDate(rawData[i].date);
-      const navVal = parseFloat(rawData[i].nav);
-      if (isNaN(navVal) || isNaN(d.getTime())) continue;
-
-      if (!cutoffDate || d >= cutoffDate) {
-        filtered.push({
-          date: rawData[i].date,
-          nav: navVal,
-          time: d.getTime(),
-        });
-      }
-    }
-
-    if (filtered.length < 2 && rawData.length >= 2) {
-      const slice = rawData.slice(0, Math.min(10, rawData.length)).reverse();
-      filtered = slice.map((p) => ({
-        date: p.date,
-        nav: parseFloat(p.nav),
-        time: parseMfapiDate(p.date).getTime(),
-      }));
-    }
+    let filtered = points.slice(startIndex);
+    if (filtered.length < 2) filtered = points.slice(-10);
 
     const TARGET_POINTS = 35;
     let sampled: { date: string; nav: number }[] = [];
@@ -251,7 +259,10 @@ router.get("/:schemeCode/nav-chart", async (req, res) => {
 // GET /api/funds/:schemeCode/details — complete fund metadata from both AMFI and MFAPI
 router.get("/:schemeCode/details", async (req, res) => {
   try {
-    const schemeCode = req.params.schemeCode;
+    const schemeCode = parseSchemeCode(req.params.schemeCode);
+    if (schemeCode === null) {
+      return res.status(400).json({ error: "schemeCode must be a positive integer" });
+    }
     const [fundResult, holdingsResult, scoresResult] = await Promise.all([
       pool.query(
         `SELECT f.scheme_code, f.isin, f.name, f.category, f.subcategory, f.plan_type, f.option_type,
@@ -309,10 +320,20 @@ router.get("/:schemeCode/details", async (req, res) => {
   }
 });
 
-// POST /api/funds/sync/:schemeCode — admin-only in production; manually add a fund by code
-router.post("/sync/:schemeCode", async (req, res) => {
+// ---------------------------------------------------------------------------
+// Write endpoints below. They mutate the shared funds table and start jobs that
+// make tens of thousands of outbound requests, so they require a signed-in
+// caller — until this commit they were open to anyone on the network.
+// ---------------------------------------------------------------------------
+
+// POST /api/funds/sync/:schemeCode — manually add/refresh a fund by code
+router.post("/sync/:schemeCode", authenticateToken, async (req, res) => {
   try {
-    await syncScheme(Number(req.params.schemeCode));
+    const schemeCode = parseSchemeCode(req.params.schemeCode);
+    if (schemeCode === null) {
+      return res.status(400).json({ error: "schemeCode must be a positive integer" });
+    }
+    await syncScheme(schemeCode);
     res.json({ success: true });
   } catch (err) {
     console.error(err);
@@ -321,22 +342,33 @@ router.post("/sync/:schemeCode", async (req, res) => {
 });
 
 // POST /api/funds/seed — run once to populate starter funds
-router.post("/seed", async (_req, res) => {
-  await seedStarterFunds();
-  res.json({ success: true });
+router.post("/seed", authenticateToken, async (_req, res) => {
+  try {
+    await seedStarterFunds();
+    res.json({ success: true });
+  } catch (err) {
+    console.error("Seed failed:", err);
+    res.status(500).json({ error: "Seed failed" });
+  }
 });
 
-router.post("/sync-fast", async (_req, res) => {
+router.post("/sync-fast", authenticateToken, async (_req, res) => {
+  if (isSyncRunning()) {
+    return res.status(409).json({ error: "A fund sync is already running in background" });
+  }
   res.json({ started: true, message: "Fast NAV sync running in background" });
   syncAllFundsFast().catch((err) => console.error("Fast sync failed:", err));
 });
 
-router.post("/sync-all", async (_req, res) => {
+router.post("/sync-all", authenticateToken, async (_req, res) => {
+  if (isSyncRunning()) {
+    return res.status(409).json({ error: "A fund sync is already running in background" });
+  }
   res.json({ started: true, message: "Full sync running in background — watch server logs" });
   syncAllFunds().catch((err) => console.error("Full sync failed:", err));
 });
 
-router.post("/sync-amfi", async (_req, res) => {
+router.post("/sync-amfi", authenticateToken, async (_req, res) => {
   if (isAmfiSyncRunning()) {
     return res.status(409).json({ error: "AMFI sync is already running in background" });
   }

@@ -14,10 +14,21 @@ const router = Router();
 const uploadsDir = path.join(__dirname, "../../uploads");
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
 
+// The stored extension comes from this list, never from the client's filename:
+// /uploads is served statically, so a ".html" name became a stored XSS page.
+const IMAGE_EXTENSIONS: Record<string, string> = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+  "image/gif": ".gif",
+  "image/heic": ".heic",
+  "image/heif": ".heif",
+};
+
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, uploadsDir),
   filename: (req: AuthRequest, file, cb) => {
-    const ext = path.extname(file.originalname);
+    const ext = IMAGE_EXTENSIONS[file.mimetype];
     cb(null, `avatar-${req.userId}-${Date.now()}${ext}`);
   },
 });
@@ -26,8 +37,8 @@ const upload = multer({
   storage,
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB max
   fileFilter: (_req, file, cb) => {
-    if (!file.mimetype.startsWith("image/")) {
-      return cb(new Error("Only image files are allowed"));
+    if (!IMAGE_EXTENSIONS[file.mimetype]) {
+      return cb(Object.assign(new Error("Only JPEG, PNG, WebP, GIF or HEIC images are allowed"), { status: 400 }));
     }
     cb(null, true);
   },

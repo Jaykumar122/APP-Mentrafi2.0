@@ -4,7 +4,7 @@ import dotenv from "dotenv";
 import cron from "node-cron";
 import authRoutes from "./routes/auth";
 import fundsRouter from "./routes/funds";
-import { syncAllFunds, syncAllFundsFast, isSyncRunning } from "./services/fundSync";
+import { syncAllFunds, isSyncRunning } from "./services/fundSync";
 import { syncFromAmfiOfficial } from "./services/amfiSync";
 import profileRoutes from "./routes/profile";
 import path from "path";
@@ -18,6 +18,12 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+// Express 5 leaves req.body undefined when a request has no body; routes
+// destructure it, which turned a bad request into a 500.
+app.use((req, _res, next) => {
+  req.body ??= {};
+  next();
+});
 
 // Routes
 app.use("/api/auth", authRoutes);
@@ -31,6 +37,21 @@ app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 // Health check
 app.get("/", (_req, res) => {
   res.json({ status: "ok", message: "Mentrafi API is running" });
+});
+
+// ---------------------------------------------------------------------------
+// Any error a route did not handle itself. Express's default handler answers
+// with an HTML page containing the stack trace and this server's absolute
+// source paths, which the mobile client cannot parse and which should not be
+// published to callers. Log it here instead and return JSON.
+// ---------------------------------------------------------------------------
+app.use((err: any, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (res.headersSent) return next(err);
+  console.error("Unhandled route error:", err);
+  const status = Number(err?.status || err?.statusCode) || 500;
+  res.status(status >= 400 && status < 600 ? status : 500).json({
+    error: status === 500 ? "Internal server error" : String(err?.message ?? "Request failed"),
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -56,19 +77,21 @@ async function runSyncWhenFree(syncFn: () => Promise<void>, label: string) {
 // Mutual fund NAV is calculated once per day, after market close, and
 // published by AMFI typically between 9-11 PM IST.
 //
-// Daily runs use syncAllFundsFast() — lightweight /latest endpoint, only
-// updates NAV + date, finishes in a couple minutes instead of 30+.
+// Daily runs use syncFromAmfiOfficial() — one download of AMFI's official
+// NAVAll.txt updates the NAV + date of every active scheme in a few seconds.
+// (Asking mfapi.in for each scheme instead takes ~27,000 requests, and
+// mfapi.in allows only 300 a minute, so that takes hours.)
 //
 // A weekly run uses the full syncAllFunds() — fetches complete NAV history
-// per fund, needed to recompute accurate 1-year returns. Returns barely
+// per fund from mfapi.in, needed to recompute accurate returns. Returns barely
 // move day-to-day, so this doesn't need to run daily.
 // ---------------------------------------------------------------------------
 
-// 6 times daily Fast NAV syncs (Optimized for AMFI & mfapi.in publication windows):
+// 6 times daily Fast NAV syncs (Optimized for AMFI publication windows):
 // 1. 8:30 AM IST  — Morning pre-market (ready before 9:05 AM SIP execution & 9:15 AM market open)
 // 2. 10:30 AM IST — Overseas Fund of Funds (SEBI next-day 10:00 AM deadline)
 // 3. 6:30 PM IST  — Early evening debt/liquid fund NAV releases
-// 4. 9:30 PM IST  — Prime AMFI wave 1 (first major batch of equity funds on mfapi.in)
+// 4. 9:30 PM IST  — Prime AMFI wave 1 (first major batch of equity funds)
 // 5. 10:45 PM IST — Peak AMFI wave 2 (HDFC, SBI, ICICI, Nippon, Quant bulk uploads)
 // 6. 11:45 PM IST — Late-night final sweep (captures all delayed AMCs past 11:00 PM SEBI deadline)
 const FAST_SYNC_SCHEDULES = [
@@ -84,9 +107,9 @@ FAST_SYNC_SCHEDULES.forEach(({ cron: expr, label }) => {
   cron.schedule(
     expr,
     () => {
-      console.log(`🔄 [${label}] Fast NAV refresh starting...`);
-      runSyncWhenFree(syncAllFundsFast, `${label} fast sync`)
-        .then(() => console.log(`✅ [${label}] Fast NAV refresh finished.`))
+      console.log(`🔄 [${label}] Fast NAV refresh starting (official AMFI feed)...`);
+      syncFromAmfiOfficial()
+        .then((res) => console.log(`✅ [${label}] Fast NAV refresh finished: ${res.totalUpserted.toLocaleString()} schemes updated in ${res.durationSeconds}s.`))
         .catch((err) => console.error(`❌ [${label}] Fast NAV refresh failed:`, err));
     },
     { timezone: "Asia/Kolkata" }
@@ -140,6 +163,6 @@ const PORT = process.env.PORT || 3001;
 
 app.listen(PORT, () => {
   console.log(`🚀 Server running on http://localhost:${PORT}`);
-  console.log(`⏰ Fast NAV refresh scheduled: 6 times a day (8:30 AM, 10:30 AM, 6:30 PM, 9:30 PM, 10:45 PM, 11:45 PM IST)`);
+  console.log(`⏰ Fast NAV refresh (official AMFI feed) scheduled: 6 times a day (8:30 AM, 10:30 AM, 6:30 PM, 9:30 PM, 10:45 PM, 11:45 PM IST)`);
   console.log(`⏰ Full sync (returns recalc) scheduled: Sunday 6:00 AM IST`);
 });

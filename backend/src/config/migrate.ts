@@ -42,6 +42,21 @@ async function migrate() {
   `);
   console.log("✅ Funds table extended with fund_house/launch_date");
 
+  // Columns the routes and sync services already read/write. Without them a
+  // freshly migrated database cannot serve GET /api/funds at all, because its
+  // base filter is "f.is_active = TRUE".
+  await pool.query(`
+    ALTER TABLE funds
+    ADD COLUMN IF NOT EXISTS isin TEXT,
+    ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    ADD COLUMN IF NOT EXISTS expense_ratio NUMERIC(6,2),
+    ADD COLUMN IF NOT EXISTS aum_crores NUMERIC(14,2),
+    ADD COLUMN IF NOT EXISTS sebi_riskometer TEXT,
+    ADD COLUMN IF NOT EXISTS fund_manager TEXT,
+    ADD COLUMN IF NOT EXISTS benchmark_name TEXT
+  `);
+  console.log("✅ Funds table extended with isin/is_active/expense_ratio/aum_crores/sebi_riskometer/fund_manager/benchmark_name");
+
   await pool.query(`
     ALTER TABLE users
     ADD COLUMN IF NOT EXISTS avatar_url TEXT,
@@ -183,6 +198,30 @@ async function migrate() {
     CREATE INDEX IF NOT EXISTS idx_fund_scores_profile ON fund_scores(risk_profile, score DESC)
   `);
   console.log("✅ Fund scores indexes created");
+
+  // -------------------------------------------------------------------------
+  // fund_holdings — top portfolio constituents per fund. Read by
+  // GET /api/funds/:schemeCode/details, which errored out on a freshly
+  // migrated database because this table was never created here.
+  // -------------------------------------------------------------------------
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS fund_holdings (
+      id SERIAL PRIMARY KEY,
+      scheme_code INTEGER NOT NULL REFERENCES funds(scheme_code) ON DELETE CASCADE,
+      stock_name TEXT NOT NULL,
+      ticker TEXT,
+      sector TEXT,
+      weight_percentage NUMERIC(6,2),
+      updated_at TIMESTAMP DEFAULT NOW(),
+      UNIQUE(scheme_code, stock_name)
+    )
+  `);
+  console.log("✅ Fund holdings table created");
+
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_fund_holdings_scheme ON fund_holdings(scheme_code, weight_percentage DESC)
+  `);
+  console.log("✅ Fund holdings indexes created");
 
   // -------------------------------------------------------------------------
   // fund_descriptions — plain-English explanations per fund. MFapi doesn't

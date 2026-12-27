@@ -62,12 +62,14 @@ async function getUserProfile(userId?: number, bodyOverrides?: any): Promise<Use
 // ---------------------------------------------------------------------------
 router.post("/chat", authenticateToken, async (req: AuthRequest, res) => {
   try {
-    const { message, history } = req.body;
-    if (!message || !message.trim()) {
-      return res.status(400).json({ error: "message is required" });
+    const { message, history } = req.body ?? {};
+    // `message` has to be a string: anything else threw inside this try and was
+    // reported as "AI engine offline" (503) instead of a client error.
+    if (typeof message !== "string" || !message.trim()) {
+      return res.status(400).json({ error: "message is required and must be a non-empty string" });
     }
 
-    const profile = await getUserProfile(req.userId, req.body);
+    const profile = await getUserProfile(req.userId, req.body ?? {});
     const aiResponse = await getAIRecommendation(message.trim(), profile, req.userId, history);
 
     res.json(aiResponse);
@@ -85,9 +87,13 @@ router.post("/chat", authenticateToken, async (req: AuthRequest, res) => {
 // POST /api/advisor/chat/stream — Real-time Server-Sent Events (SSE)
 // ---------------------------------------------------------------------------
 router.post("/chat/stream", authenticateToken, async (req: AuthRequest, res) => {
-  const { message, history } = req.body;
-  if (!message || !message.trim()) {
-    return res.status(400).json({ error: "message is required" });
+  // This validation runs before any SSE header is sent, so it must not throw:
+  // a missing body or a non-string message used to reach Express's default
+  // error handler, which replies 500 with an HTML stack trace that names the
+  // server's absolute source paths.
+  const { message, history } = req.body ?? {};
+  if (typeof message !== "string" || !message.trim()) {
+    return res.status(400).json({ error: "message is required and must be a non-empty string" });
   }
 
   res.setHeader("Content-Type", "text/event-stream");
@@ -127,7 +133,7 @@ router.post("/chat/stream", authenticateToken, async (req: AuthRequest, res) => 
   });
 
   try {
-    const profile = await getUserProfile(req.userId, req.body);
+    const profile = await getUserProfile(req.userId, req.body ?? {});
 
     await getAIRecommendationStream(
       message.trim(),

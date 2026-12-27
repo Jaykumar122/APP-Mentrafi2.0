@@ -132,6 +132,19 @@ export async function syncFromAmfiOfficial(): Promise<{
 
     console.log(`✓ Parsed ${schemes.length.toLocaleString()} active mutual fund schemes from AMFI.`);
 
+    // One scheme code may appear twice in NAVAll.txt (a scheme listed under two
+    // section headers). Postgres refuses an ON CONFLICT DO UPDATE whose source
+    // rows collide ("command cannot affect row a second time", SQLSTATE 21000),
+    // which would abort the whole 1,000-row chunk. Keep the last entry per code,
+    // the same dedupe fundSync.ts already does.
+    const bySchemeCode = new Map<number, AmfiScheme>();
+    for (const scheme of schemes) bySchemeCode.set(scheme.schemeCode, scheme);
+    const duplicates = schemes.length - bySchemeCode.size;
+    if (duplicates > 0) {
+      console.log(`✓ Dropped ${duplicates.toLocaleString()} duplicate scheme codes before upsert.`);
+    }
+    const uniqueSchemes = [...bySchemeCode.values()];
+
     // Ensure ISIN column exists in funds table
     await pool.query("ALTER TABLE funds ADD COLUMN IF NOT EXISTS isin TEXT;");
 
@@ -139,8 +152,8 @@ export async function syncFromAmfiOfficial(): Promise<{
     const BATCH_SIZE = 1000;
     let upserted = 0;
 
-    for (let i = 0; i < schemes.length; i += BATCH_SIZE) {
-      const chunk = schemes.slice(i, i + BATCH_SIZE);
+    for (let i = 0; i < uniqueSchemes.length; i += BATCH_SIZE) {
+      const chunk = uniqueSchemes.slice(i, i + BATCH_SIZE);
 
       const query = `
         INSERT INTO funds (
@@ -201,8 +214,8 @@ export async function syncFromAmfiOfficial(): Promise<{
       ]);
 
       upserted += chunk.length;
-      if (upserted % 3000 === 0 || upserted === schemes.length) {
-        console.log(`  Progress: ${upserted.toLocaleString()} / ${schemes.length.toLocaleString()} schemes upserted into PostgreSQL...`);
+      if (upserted % 3000 === 0 || upserted === uniqueSchemes.length) {
+        console.log(`  Progress: ${upserted.toLocaleString()} / ${uniqueSchemes.length.toLocaleString()} schemes upserted into PostgreSQL...`);
       }
     }
 
@@ -214,6 +227,7 @@ export async function syncFromAmfiOfficial(): Promise<{
       totalUpserted: upserted,
       durationSeconds,
     };
+
   } finally {
     isAmfiSyncing = false;
   }

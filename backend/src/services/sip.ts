@@ -37,15 +37,24 @@ function computeNextInstallmentDate(fromDate: Date, installmentDay: number): Dat
 
 // One month after `date`, landing on `installmentDay` — used to advance a
 // SIP to its next due date once an installment has been executed.
+// setDate(1) first: on the 29th-31st, bumping the month alone overflows into
+// the month after (31 Jan + 1 month = 31 Feb = 3 Mar), which skipped a whole
+// installment.
 function addOneMonth(date: Date, installmentDay: number): Date {
   const next = new Date(date);
+  next.setDate(1);
   next.setMonth(next.getMonth() + 1);
   next.setDate(installmentDay);
   return next;
 }
 
+// The calendar date in LOCAL time. toISOString() would convert local midnight
+// to the previous day in every zone east of UTC (00:00 IST = 18:30 UTC the day
+// before), storing and charging every SIP a day early.
 function toDateString(date: Date): string {
-  return date.toISOString().slice(0, 10);
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
 }
 
 function mapRow(row: any): SIPCard {
@@ -65,7 +74,14 @@ function mapRow(row: any): SIPCard {
     total: row.total_installments,
     monthlyAmount: Number(row.monthly_amount),
     installmentDay: row.installment_day,
-    nextDate: row.status === "paused" ? "Paused" : row.next_installment_date,
+    // pg hands back a DATE as a local-midnight Date; JSON.stringify would turn
+    // that into a UTC timestamp a day earlier, so send the calendar date itself.
+    nextDate:
+      row.status === "paused"
+        ? "Paused"
+        : row.next_installment_date instanceof Date
+          ? toDateString(row.next_installment_date)
+          : String(row.next_installment_date),
     totalInvested: Number(totalInvested.toFixed(2)),
     currentValue: Number(currentValue.toFixed(2)),
     returns: Number(returns.toFixed(2)),
@@ -182,8 +198,8 @@ export async function updateSIP(
        installment_day = COALESCE($2, installment_day),
        total_installments = COALESCE($3, total_installments),
        updated_at = NOW()
-     WHERE id = $4 AND user_id = $5
-     RETURNING id`,
+     WHERE id = $4 AND user_id = $5 AND status != 'cancelled'
+     RETURNING id, status, installment_day, next_installment_date`,
     [
       updates.monthlyAmount ?? null,
       updates.installmentDay != null ? clampInstallmentDay(updates.installmentDay) : null,
@@ -193,6 +209,19 @@ export async function updateSIP(
     ]
   );
   if (result.rows.length === 0) return null;
+
+  // Move the scheduled date to the new day. Staying in the month already
+  // scheduled avoids charging twice in one month.
+  const row = result.rows[0];
+  if (updates.installmentDay != null && row.status === "active") {
+    let next = new Date(row.next_installment_date);
+    next.setDate(row.installment_day);
+    if (toDateString(next) < toDateString(new Date())) {
+      next = computeNextInstallmentDate(new Date(), row.installment_day);
+    }
+    await pool.query(`UPDATE sips SET next_installment_date = $1 WHERE id = $2`, [toDateString(next), sipId]);
+  }
+
   const [sip] = await getSIPById(userId, sipId);
   return sip ?? null;
 }
@@ -271,6 +300,13 @@ export async function processDueSIPs(): Promise<{ processed: number; failed: num
           [sip.user_id, sip.scheme_code, units, nav, amount]
         );
       }
+
+      // Show the purchase in the transaction history, like a manual buy.
+      await client.query(
+        `INSERT INTO transactions (user_id, scheme_code, type, amount, units, nav, status, payment_method)
+         VALUES ($1, $2, 'BUY', $3, $4, $5, 'COMPLETED', 'SIP')`,
+        [sip.user_id, sip.scheme_code, amount, units, nav]
+      );
 
       const newCompleted = sip.completed_installments + 1;
       const isDone = newCompleted >= sip.total_installments;

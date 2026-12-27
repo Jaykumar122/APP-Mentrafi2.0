@@ -183,7 +183,8 @@ router.post("/invest", authenticateToken, async (req: AuthRequest, res) => {
     const amount = Number(req.body.amount);
     const paymentMethod = String(req.body.paymentMethod || "UPI");
 
-    if (!schemeCode || !amount || amount <= 0) {
+    // Upper bound keeps the value inside the NUMERIC(14,2) money columns.
+    if (!schemeCode || !amount || amount <= 0 || amount > 1e9) {
       return res.status(400).json({ error: "schemeCode and a positive amount are required" });
     }
 
@@ -495,7 +496,7 @@ router.get("/transactions", authenticateToken, async (req: AuthRequest, res) => 
   try {
     const { type } = req.query;
     const page = Math.max(1, Number(req.query.page) || 1);
-    const limit = Math.min(100, Number(req.query.limit) || 50);
+    const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 50));
     const offset = (page - 1) * limit;
 
     const conditions: string[] = ["t.user_id = $1"];

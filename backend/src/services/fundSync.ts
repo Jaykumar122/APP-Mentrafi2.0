@@ -1,8 +1,55 @@
 // src/services/fundSync.ts
 import pool from "../config/db";
 import { classifyFund } from "./fundCategory";
+import { cleanNavHistory, computeTrailingReturns } from "./fundReturns";
 
 const MFAPI_BASE = "https://api.mfapi.in/mf";
+
+// mfapi.in allows 300 requests per minute per IP and answers HTTP 429 above
+// that. It also stalls requests when one client keeps many open at once.
+// Every request to it goes through mfapiGetJson(), which keeps at most
+// MFAPI_MAX_IN_FLIGHT open and starts at most MFAPI_REQUESTS_PER_MINUTE,
+// leaving room for the app's own calls (the NAV chart route also uses mfapi.in).
+const MFAPI_MAX_IN_FLIGHT = 4;
+const MFAPI_REQUESTS_PER_MINUTE = 200;
+const MFAPI_SPACING_MS = 60_000 / MFAPI_REQUESTS_PER_MINUTE;
+const MFAPI_TIMEOUT_MS = 20_000;
+const MFAPI_MAX_ATTEMPTS = 3;
+let mfapiInFlight = 0;
+const mfapiWaiting: (() => void)[] = [];
+let nextMfapiStart = 0;
+
+// Returns the parsed JSON body, or null if mfapi.in answered with an error status.
+async function mfapiGetJson(path = ""): Promise<any> {
+  // Wait for an open slot; a finished request hands its slot to the next in line.
+  if (mfapiInFlight < MFAPI_MAX_IN_FLIGHT) mfapiInFlight++;
+  else await new Promise<void>((resolve) => mfapiWaiting.push(resolve));
+
+  try {
+    for (let attempt = 1; ; attempt++) {
+      // Space request starts out evenly instead of bursting.
+      const now = Date.now();
+      const start = Math.max(now, nextMfapiStart);
+      nextMfapiStart = start + MFAPI_SPACING_MS;
+      if (start > now) await new Promise((resolve) => setTimeout(resolve, start - now));
+
+      const res = await fetch(`${MFAPI_BASE}${path}`, { signal: AbortSignal.timeout(MFAPI_TIMEOUT_MS) });
+      if (res.ok) return await res.json();
+      await res.body?.cancel();
+      if (res.status !== 429 || attempt === MFAPI_MAX_ATTEMPTS) return null;
+
+      // Still rate limited (e.g. another program on this IP is also calling
+      // mfapi.in): hold every request until the limit window has passed.
+      const retryAfterSeconds = Number(res.headers.get("retry-after"));
+      const pauseMs = retryAfterSeconds > 0 ? retryAfterSeconds * 1000 : 60_000;
+      nextMfapiStart = Math.max(nextMfapiStart, Date.now() + pauseMs);
+    }
+  } finally {
+    const next = mfapiWaiting.shift();
+    if (next) next();
+    else mfapiInFlight--;
+  }
+}
 
 let isSyncing = false;
 export function isSyncRunning() {
@@ -22,103 +69,6 @@ function toPostgresDate(mfapiDate: string): string {
   return `${y}-${m}-${d}`;
 }
 
-type ReturnPeriods = {
-  return1m: number | null;
-  return3m: number | null;
-  return6m: number | null;
-  return1y: number | null;
-  return3y: number | null;
-  return5y: number | null;
-  return10y: number | null;
-};
-
-// ---------------------------------------------------------------------------
-// findNavAtDate — finds the NAV entry closest to `monthsAgo` months back.
-// Returns null (rather than a bogus fallback) when the fund doesn't have
-// enough real history for that period, or when the closest match found is
-// too far from the target date to be trustworthy. This prevents funds
-// younger than 3/5/10 years from silently reporting since-inception
-// performance mislabeled as a 3Y/5Y/10Y return.
-// ---------------------------------------------------------------------------
-function findNavAtDate(
-  navHistory: { date: string; nav: string }[],
-  monthsAgo: number
-): number | null {
-  if (!navHistory.length) return null;
-  const target = new Date();
-  target.setMonth(target.getMonth() - monthsAgo);
-
-  // MFapi returns history newest-first, so the oldest entry is the last one.
-  const oldestEntry = navHistory[navHistory.length - 1];
-  const [od, om, oy] = oldestEntry.date.split("-").map(Number);
-  const oldestDate = new Date(oy, om - 1, od);
-
-  // Allow a small grace window (funds don't trade every calendar day),
-  // but if the target predates the fund's earliest NAV by more than that,
-  // there simply isn't a valid data point for this period.
-  const graceMs = 20 * 24 * 60 * 60 * 1000;
-  if (target.getTime() < oldestDate.getTime() - graceMs) {
-    return null;
-  }
-
-  let closest = navHistory[navHistory.length - 1];
-  let minDiff = Infinity;
-  for (const entry of navHistory) {
-    const [d, m, y] = entry.date.split("-").map(Number);
-    const entryDate = new Date(y, m - 1, d);
-    const diff = Math.abs(entryDate.getTime() - target.getTime());
-    if (diff < minDiff) {
-      minDiff = diff;
-      closest = entry;
-    }
-  }
-
-  // Reject matches that are still too far from the target (>45 days) —
-  // a sparse/stale match isn't a reliable basis for a return calculation.
-  const [cd, cm, cy] = closest.date.split("-").map(Number);
-  const closestDate = new Date(cy, cm - 1, cd);
-  const closestDiffMs = Math.abs(closestDate.getTime() - target.getTime());
-  if (closestDiffMs > 45 * 24 * 60 * 60 * 1000) {
-    return null;
-  }
-
-  return parseFloat(closest.nav);
-}
-
-function computeReturn(latest: number, past: number | null): number | null {
-  if (!past) return null;
-  return Number((((latest - past) / past) * 100).toFixed(2));
-}
-
-// Annualized (CAGR) return — used for multi-year periods (3Y/5Y/10Y) so
-// numbers are comparable across funds and don't look inflated the way
-// raw cumulative returns do over longer windows.
-function computeCAGR(latest: number, past: number | null, years: number): number | null {
-  if (!past || past <= 0) return null;
-  const cagr = (Math.pow(latest / past, 1 / years) - 1) * 100;
-  return Number(cagr.toFixed(2));
-}
-
-function computeAllReturns(navHistory: { date: string; nav: string }[]): ReturnPeriods {
-  if (!navHistory.length) {
-    return {
-      return1m: null, return3m: null, return6m: null,
-      return1y: null, return3y: null, return5y: null, return10y: null,
-    };
-  }
-  const latest = parseFloat(navHistory[0].nav);
-
-  return {
-    return1m: computeReturn(latest, findNavAtDate(navHistory, 1)),
-    return3m: computeReturn(latest, findNavAtDate(navHistory, 3)),
-    return6m: computeReturn(latest, findNavAtDate(navHistory, 6)),
-    return1y: computeReturn(latest, findNavAtDate(navHistory, 12)),
-    return3y: computeCAGR(latest, findNavAtDate(navHistory, 36), 3),
-    return5y: computeCAGR(latest, findNavAtDate(navHistory, 60), 5),
-    return10y: computeCAGR(latest, findNavAtDate(navHistory, 120), 10),
-  };
-}
-
 // Earliest entry in NAV history is the fund's launch/inception date proxy.
 // MFapi returns history newest-first, so the earliest is the last element.
 function extractLaunchDate(navHistory: { date: string; nav: string }[]): string | null {
@@ -128,11 +78,16 @@ function extractLaunchDate(navHistory: { date: string; nav: string }[]): string 
 }
 
 export async function syncScheme(schemeCode: number) {
-  const res = await fetch(`${MFAPI_BASE}/${schemeCode}`);
-  if (!res.ok) throw new Error(`MFapi fetch failed for ${schemeCode}`);
-  const json = await res.json();
+  const json = await mfapiGetJson(`/${schemeCode}`);
+  if (!json) throw new Error(`MFapi fetch failed for ${schemeCode}`);
 
-  const name: string = json.meta?.scheme_name ?? "Unknown Fund";
+  // mfapi.in answers 200 with an empty meta/data for a scheme code it does not
+  // know. Defaulting the name to "Unknown Fund" wrote a placeholder row into
+  // funds for any code asked about, and that row then satisfied the "does this
+  // fund exist?" check in the SIP and invest routes.
+  const name: string = String(json.meta?.scheme_name ?? "").trim();
+  if (!name) throw new Error(`MFapi has no scheme named for ${schemeCode}`);
+
   const fundHouse: string | null = json.meta?.fund_house ?? null;
   const navHistory = json.data ?? [];
   const latestNav = navHistory[0] ? parseFloat(navHistory[0].nav) : null;
@@ -140,7 +95,7 @@ export async function syncScheme(schemeCode: number) {
   const launchDate = extractLaunchDate(navHistory);
   const { category, subcategory } = classifyFund(name);
   const { planType, optionType } = detectPlanType(name);
-  const returns = computeAllReturns(navHistory);
+  const returns = computeTrailingReturns(cleanNavHistory(navHistory));
 
   await pool.query(
     `INSERT INTO funds (scheme_code, name, category, subcategory, nav, nav_date, one_year_return, plan_type, option_type, fund_house, launch_date, updated_at)
@@ -173,13 +128,15 @@ export async function syncScheme(schemeCode: number) {
 async function fetchLatestNav(schemeCode: number): Promise<{
   schemeCode: number; name: string; nav: number; navDate: string; planType: string; optionType: string;
 } | null> {
-  const res = await fetch(`${MFAPI_BASE}/${schemeCode}/latest`);
-  if (!res.ok) return null;
-  const json = await res.json();
+  const json = await mfapiGetJson(`/${schemeCode}/latest`);
+  if (!json) return null;
   const entry = json.data?.[0];
   if (!entry) return null;
 
-  const name = json.meta?.scheme_name ?? "Unknown Fund";
+  // Same reason as syncScheme: never upsert a nameless placeholder row.
+  const name = String(json.meta?.scheme_name ?? "").trim();
+  if (!name) return null;
+
   const { planType, optionType } = detectPlanType(name);
 
   return {
@@ -211,9 +168,8 @@ export async function seedStarterFunds() {
 // Fetches the master scheme list — no filtering, includes all plan/option
 // variants (Direct/Regular, Growth/IDCW). Deduped by schemeCode only.
 export async function fetchAllDirectGrowthSchemes(): Promise<{ schemeCode: number; schemeName: string }[]> {
-  const res = await fetch(MFAPI_BASE);
-  if (!res.ok) throw new Error("Failed to fetch scheme master list");
-  const all: { schemeCode: number; schemeName: string }[] = await res.json();
+  const all: { schemeCode: number; schemeName: string }[] | null = await mfapiGetJson();
+  if (!all) throw new Error("Failed to fetch scheme master list");
 
   const seen = new Set<number>();
   return all.filter((s) => {

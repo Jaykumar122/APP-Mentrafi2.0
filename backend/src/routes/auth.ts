@@ -2,6 +2,7 @@ import { Router, Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import pool from "../config/db";
+import { getJwtSecret } from "../middleware/auth";
 
 const router = Router();
 
@@ -112,10 +113,9 @@ router.post("/signin", async (req: Request, res: Response) => {
       return res.status(401).json({ error: "Invalid email or password" });
     }
 
-    const jwtSecret = process.env.JWT_SECRET || "mentrafi-secure-jwt-secret-key-2026";
     const token = jwt.sign(
       { id: user.id, email: user.email },
-      jwtSecret,
+      getJwtSecret(),
       { expiresIn: "7d" }
     );
 

@@ -6,6 +6,13 @@ import { cancelSIP, createSIP, getSIPsForUser, pauseSIP, resumeSIP, updateSIP } 
 
 const router = Router();
 
+// A non-numeric :id reached Postgres as NaN and came back as a 500; the caller
+// sent a bad path, so answer 400.
+function parseSipId(raw: unknown): number | null {
+  const id = Number(raw);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
 // ---------------------------------------------------------------------------
 // GET /api/sip — active + paused SIPs for the logged-in user, plus summary
 // totals for the dashboard header (monthly SIP total, total invested).
@@ -48,9 +55,14 @@ router.post("/", authenticateToken, async (req: AuthRequest, res) => {
       return res.status(400).json({ error: "schemeCode and a positive monthlyAmount are required" });
     }
 
-    const fundResult = await pool.query(`SELECT scheme_code FROM funds WHERE scheme_code = $1`, [schemeCode]);
+    const fundResult = await pool.query(`SELECT scheme_code, nav FROM funds WHERE scheme_code = $1`, [schemeCode]);
     if (fundResult.rows.length === 0) {
       return res.status(404).json({ error: "Fund not found" });
+    }
+    // Same guard as POST /api/portfolio/invest: a mandate on a fund with no NAV
+    // can never buy units, so every installment would fail silently forever.
+    if (!(Number(fundResult.rows[0].nav) > 0)) {
+      return res.status(400).json({ error: "Fund NAV unavailable, try again later" });
     }
 
     const sip = await createSIP(req.userId!, schemeCode, monthlyAmount, installmentDay, totalInstallments);
@@ -66,11 +78,30 @@ router.post("/", authenticateToken, async (req: AuthRequest, res) => {
 // ---------------------------------------------------------------------------
 router.patch("/:id", authenticateToken, async (req: AuthRequest, res) => {
   try {
-    const sipId = Number(req.params.id);
+    const sipId = parseSipId(req.params.id);
+    if (sipId === null) return res.status(400).json({ error: "Invalid SIP id" });
+
+    const monthlyAmount = req.body.monthlyAmount != null ? Number(req.body.monthlyAmount) : undefined;
+    // POST already rejects a non-positive amount; PATCH let one straight
+    // through, so a SIP could be edited to a negative monthly amount.
+    if (monthlyAmount !== undefined && !(monthlyAmount > 0)) {
+      return res.status(400).json({ error: "monthlyAmount must be a positive number" });
+    }
+
+    const installmentDay = req.body.installmentDay != null ? Number(req.body.installmentDay) : undefined;
+    if (installmentDay !== undefined && !Number.isFinite(installmentDay)) {
+      return res.status(400).json({ error: "installmentDay must be a number" });
+    }
+
+    const totalInstallments = req.body.totalInstallments != null ? Number(req.body.totalInstallments) : undefined;
+    if (totalInstallments !== undefined && !(totalInstallments >= 1)) {
+      return res.status(400).json({ error: "totalInstallments must be at least 1" });
+    }
+
     const updated = await updateSIP(req.userId!, sipId, {
-      monthlyAmount: req.body.monthlyAmount != null ? Number(req.body.monthlyAmount) : undefined,
-      installmentDay: req.body.installmentDay != null ? Number(req.body.installmentDay) : undefined,
-      totalInstallments: req.body.totalInstallments != null ? Number(req.body.totalInstallments) : undefined,
+      monthlyAmount,
+      installmentDay,
+      totalInstallments,
     });
     if (!updated) return res.status(404).json({ error: "SIP not found" });
     res.json({ message: "SIP updated", sip: updated });
@@ -85,7 +116,9 @@ router.patch("/:id", authenticateToken, async (req: AuthRequest, res) => {
 // ---------------------------------------------------------------------------
 router.patch("/:id/pause", authenticateToken, async (req: AuthRequest, res) => {
   try {
-    const updated = await pauseSIP(req.userId!, Number(req.params.id));
+    const sipId = parseSipId(req.params.id);
+    if (sipId === null) return res.status(400).json({ error: "Invalid SIP id" });
+    const updated = await pauseSIP(req.userId!, sipId);
     if (!updated) return res.status(404).json({ error: "Active SIP not found" });
     res.json({ message: "SIP paused", sip: updated });
   } catch (err) {
@@ -99,7 +132,9 @@ router.patch("/:id/pause", authenticateToken, async (req: AuthRequest, res) => {
 // ---------------------------------------------------------------------------
 router.patch("/:id/resume", authenticateToken, async (req: AuthRequest, res) => {
   try {
-    const updated = await resumeSIP(req.userId!, Number(req.params.id));
+    const sipId = parseSipId(req.params.id);
+    if (sipId === null) return res.status(400).json({ error: "Invalid SIP id" });
+    const updated = await resumeSIP(req.userId!, sipId);
     if (!updated) return res.status(404).json({ error: "Paused SIP not found" });
     res.json({ message: "SIP resumed", sip: updated });
   } catch (err) {
@@ -113,7 +148,9 @@ router.patch("/:id/resume", authenticateToken, async (req: AuthRequest, res) => 
 // ---------------------------------------------------------------------------
 router.delete("/:id", authenticateToken, async (req: AuthRequest, res) => {
   try {
-    const cancelled = await cancelSIP(req.userId!, Number(req.params.id));
+    const sipId = parseSipId(req.params.id);
+    if (sipId === null) return res.status(400).json({ error: "Invalid SIP id" });
+    const cancelled = await cancelSIP(req.userId!, sipId);
     if (!cancelled) return res.status(404).json({ error: "SIP not found" });
     res.json({ message: "SIP cancelled" });
   } catch (err) {
