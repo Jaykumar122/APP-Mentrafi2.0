@@ -23,7 +23,7 @@ try:
 except ImportError:
     pass  # python-dotenv not installed; fall back to os.environ only
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:1223@localhost:5432/mentrafi")
+DATABASE_URL = os.getenv("DATABASE_URL", "")  # set in Mentrafiai/.env
 
 
 def format_star_rating(rating: Optional[float]) -> str:

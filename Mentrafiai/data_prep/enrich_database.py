@@ -17,7 +17,7 @@ from psycopg2.extras import execute_batch
 from dotenv import load_dotenv
 
 load_dotenv("D:/mentrafi files/Mentrafiai/.env")
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:1223@localhost:5432/mentrafi")
+DATABASE_URL = os.getenv("DATABASE_URL", "")  # set in Mentrafiai/.env
 
 
 def enrich():
