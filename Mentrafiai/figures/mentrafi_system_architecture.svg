@@ -1,0 +1,727 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2800 1750" width="2800" height="1750">
+    <defs>
+        <!-- Gradients -->
+        <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#0F172A"/>
+            <stop offset="100%" stop-color="#1E293B"/>
+        </linearGradient>
+
+        <linearGradient id="tier1Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#0284C7"/>
+            <stop offset="100%" stop-color="#0EA5E9"/>
+        </linearGradient>
+
+        <linearGradient id="tier2Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#4F46E5"/>
+            <stop offset="100%" stop-color="#7C3AED"/>
+        </linearGradient>
+
+        <linearGradient id="tier3Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#0D9488"/>
+            <stop offset="100%" stop-color="#10B981"/>
+        </linearGradient>
+
+        <linearGradient id="tier4Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#7C3AED"/>
+            <stop offset="100%" stop-color="#C026D3"/>
+        </linearGradient>
+
+        <linearGradient id="extGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#EA580C"/>
+            <stop offset="100%" stop-color="#F59E0B"/>
+        </linearGradient>
+
+        <!-- Drop Shadows -->
+        <filter id="shadowMain" x="-5%" y="-5%" width="110%" height="110%">
+            <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#64748B" flood-opacity="0.18"/>
+        </filter>
+        <filter id="shadowCard" x="-5%" y="-5%" width="110%" height="110%">
+            <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#94A3B8" flood-opacity="0.15"/>
+        </filter>
+
+        <!-- Arrow Markers -->
+        <marker id="mBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0284C7"/>
+        </marker>
+        <marker id="mIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#4F46E5"/>
+        </marker>
+        <marker id="mEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#059669"/>
+        </marker>
+        <marker id="mPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#7C3AED"/>
+        </marker>
+        <marker id="mOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#EA580C"/>
+        </marker>
+    </defs>
+    <rect width="2800" height="1750" fill="#F8FAFC"/><g opacity="0.4"><line x1="0" y1="0" x2="0" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="50" y1="0" x2="50" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="100" y1="0" x2="100" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="150" y1="0" x2="150" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="200" y1="0" x2="200" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="250" y1="0" x2="250" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="300" y1="0" x2="300" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="350" y1="0" x2="350" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="400" y1="0" x2="400" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="450" y1="0" x2="450" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="500" y1="0" x2="500" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="550" y1="0" x2="550" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="600" y1="0" x2="600" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="650" y1="0" x2="650" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="700" y1="0" x2="700" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="750" y1="0" x2="750" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="800" y1="0" x2="800" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="850" y1="0" x2="850" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="900" y1="0" x2="900" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="950" y1="0" x2="950" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="1000" y1="0" x2="1000" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="1050" y1="0" x2="1050" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="1100" y1="0" x2="1100" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="1150" y1="0" x2="1150" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="1200" y1="0" x2="1200" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="1250" y1="0" x2="1250" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="1300" y1="0" x2="1300" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="1350" y1="0" x2="1350" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="1400" y1="0" x2="1400" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="1450" y1="0" x2="1450" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="1500" y1="0" x2="1500" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="1550" y1="0" x2="1550" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="1600" y1="0" x2="1600" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="1650" y1="0" x2="1650" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="1700" y1="0" x2="1700" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="1750" y1="0" x2="1750" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="1800" y1="0" x2="1800" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="1850" y1="0" x2="1850" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="1900" y1="0" x2="1900" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="1950" y1="0" x2="1950" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="2000" y1="0" x2="2000" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="2050" y1="0" x2="2050" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="2100" y1="0" x2="2100" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="2150" y1="0" x2="2150" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="2200" y1="0" x2="2200" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="2250" y1="0" x2="2250" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="2300" y1="0" x2="2300" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="2350" y1="0" x2="2350" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="2400" y1="0" x2="2400" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="2450" y1="0" x2="2450" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="2500" y1="0" x2="2500" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="2550" y1="0" x2="2550" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="2600" y1="0" x2="2600" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="2650" y1="0" x2="2650" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="2700" y1="0" x2="2700" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="2750" y1="0" x2="2750" y2="1750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="0" x2="2800" y2="0" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="50" x2="2800" y2="50" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="100" x2="2800" y2="100" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="150" x2="2800" y2="150" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="200" x2="2800" y2="200" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="250" x2="2800" y2="250" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="300" x2="2800" y2="300" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="350" x2="2800" y2="350" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="400" x2="2800" y2="400" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="450" x2="2800" y2="450" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="500" x2="2800" y2="500" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="550" x2="2800" y2="550" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="600" x2="2800" y2="600" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="650" x2="2800" y2="650" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="700" x2="2800" y2="700" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="750" x2="2800" y2="750" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="800" x2="2800" y2="800" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="850" x2="2800" y2="850" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="900" x2="2800" y2="900" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="950" x2="2800" y2="950" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="1000" x2="2800" y2="1000" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="1050" x2="2800" y2="1050" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="1100" x2="2800" y2="1100" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="1150" x2="2800" y2="1150" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="1200" x2="2800" y2="1200" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="1250" x2="2800" y2="1250" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="1300" x2="2800" y2="1300" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="1350" x2="2800" y2="1350" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="1400" x2="2800" y2="1400" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="1450" x2="2800" y2="1450" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="1500" x2="2800" y2="1500" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="1550" x2="2800" y2="1550" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="1600" x2="2800" y2="1600" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="1650" x2="2800" y2="1650" stroke="#E2E8F0" stroke-width="0.8"/><line x1="0" y1="1700" x2="2800" y2="1700" stroke="#E2E8F0" stroke-width="0.8"/></g>
+    <g id="HeaderSection">
+        <rect x="60" y="35" width="2680" height="115" rx="16" fill="url(#headerGrad)" filter="url(#shadowMain)"/>
+        
+        <!-- Logo Badge -->
+        <rect x="85" y="52" width="80" height="80" rx="16" fill="url(#tier4Grad)"/>
+        <text x="125" y="104" font-family="'Segoe UI', Roboto, sans-serif" font-size="38" font-weight="900" fill="#FFFFFF" text-anchor="middle">MF</text>
+        
+        <!-- Title and Subtitle -->
+        <text x="185" y="86" font-family="'Segoe UI', Roboto, sans-serif" font-size="30" font-weight="800" fill="#FFFFFF" letter-spacing="0.4">
+            MentraFi: High-Level System Architecture
+        </text>
+        <text x="185" y="120" font-family="'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="400" fill="#CBD5E1">
+            Four-Tier Distributed Wealth Advisory Platform with Edge Neuro-Symbolic Intelligence &amp; Fiduciary Grounding
+        </text>
+
+        <!-- Right Side Badges -->
+        <g transform="translate(1640, 58)">
+            <rect x="0" y="0" width="180" height="34" rx="8" fill="#1E293B" stroke="#818CF8" stroke-width="1.2"/>
+            <circle cx="16" cy="17" r="5" fill="#818CF8"/>
+            <text x="28" y="22" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#E0E7FF">128.37M Tri-Net SLM</text>
+
+            <rect x="190" y="0" width="195" height="34" rx="8" fill="#1E293B" stroke="#34D399" stroke-width="1.2"/>
+            <circle cx="206" cy="17" r="5" fill="#34D399"/>
+            <text x="218" y="22" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#D1FAE5">1.74 GB VRAM (GTX 1650)</text>
+
+            <rect x="395" y="0" width="180" height="34" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="1.2"/>
+            <circle cx="411" cy="17" r="5" fill="#38BDF8"/>
+            <text x="423" y="22" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#E0F2FE">949 ms Sub-Second</text>
+
+            <rect x="585" y="0" width="220" height="34" rx="8" fill="#1E293B" stroke="#FBBF24" stroke-width="1.2"/>
+            <circle cx="601" cy="17" r="5" fill="#FBBF24"/>
+            <text x="613" y="22" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#FEF3C7">DPDP Act 2023 Compliant</text>
+
+            <text x="400" y="58" font-family="'Segoe UI', Roboto, sans-serif" font-size="13.5" font-weight="500" fill="#94A3B8" text-anchor="middle">
+                College Final Project • Department of Information Science &amp; Engineering, AMC Engineering College
+            </text>
+        </g>
+    </g>
+    
+    <g id="OverheadTransit">
+        <path d="M 875 190 L 875 168 L 2235 168 L 2235 190" fill="none" stroke="#7C3AED" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#mPurple)"/>
+        <rect x="1380" y="156" width="350" height="24" rx="6" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.2"/>
+        <text x="1555" y="172" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700" fill="#6B21A8" text-anchor="middle">
+            Forward User Prompt + Chat History + KYC Risk Context (Internal HTTP REST)
+        </text>
+    </g>
+    
+    <g id="Tier1_Client">
+        <rect x="60" y="190" width="510" height="1230" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadowMain)"/>
+        
+        <!-- Header -->
+        <rect x="60" y="190" width="510" height="60" rx="16" fill="url(#tier1Grad)"/>
+        <rect x="60" y="230" width="510" height="20" fill="url(#tier1Grad)"/>
+        <text x="85" y="224" font-family="'Segoe UI', Roboto, sans-serif" font-size="17" font-weight="800" fill="#FFFFFF">TIER 1: INVESTOR CLIENT LAYER</text>
+        <text x="85" y="242" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="500" fill="#E0F2FE">Expo SDK 54 / React Native (Android &amp; iOS)</text>
+
+        <!-- Card 1: Chat UI -->
+        <g transform="translate(80, 266)">
+            <rect x="0" y="0" width="470" height="310" rx="10" fill="#F8FAFC" stroke="#BAE6FD" stroke-width="1.2" filter="url(#shadowCard)"/>
+            <rect x="12" y="12" width="446" height="30" rx="6" fill="#E0F2FE"/>
+            <text x="25" y="32" font-family="'Segoe UI', Roboto, sans-serif" font-size="13.5" font-weight="700" fill="#0369A1">AI Advisor Chat Interface (ai-advisor.tsx)</text>
+
+            <text x="18" y="66" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#0284C7">• Real-Time SSE Token Stream Reader:</text>
+            <text x="30" y="84" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">Renders tokens on-the-fly with TTFT &lt; 310 ms</text>
+
+            <text x="18" y="112" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#0284C7">• User Natural Language Query Input:</text>
+            <rect x="20" y="122" width="430" height="34" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+            <text x="30" y="144" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-style="italic" fill="#334155">"Invest ₹10,000 monthly SIP for 15 years with moderate risk"</text>
+
+            <text x="18" y="180" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#0284C7">• Conversational Context Cache:</text>
+            <text x="30" y="198" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">Maintains 5-turn dialog history + user risk profile</text>
+
+            <text x="18" y="226" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#0284C7">• Interactive Financial Suggestion Chips:</text>
+            <rect x="20" y="238" width="135" height="26" rx="13" fill="#E0F2FE" stroke="#0284C7" stroke-width="0.8"/>
+            <text x="87" y="255" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="700" fill="#0369A1" text-anchor="middle">₹5k ELSS Tax Saver</text>
+            
+            <rect x="165" y="238" width="135" height="26" rx="13" fill="#E0F2FE" stroke="#0284C7" stroke-width="0.8"/>
+            <text x="232" y="255" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="700" fill="#0369A1" text-anchor="middle">Step-Up SIP Plan</text>
+
+            <rect x="310" y="238" width="140" height="26" rx="13" fill="#E0F2FE" stroke="#0284C7" stroke-width="0.8"/>
+            <text x="380" y="255" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="700" fill="#0369A1" text-anchor="middle">Review Portfolio</text>
+
+            <rect x="15" y="278" width="440" height="22" rx="4" fill="#F1F5F9"/>
+            <text x="235" y="293" font-family="'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="600" fill="#475569" text-anchor="middle">Pure UI Scaffolding • Zero Client-Side Math Hallucination Risk</text>
+        </g>
+
+        <!-- Card 2: Interactive Cards -->
+        <g transform="translate(80, 592)">
+            <rect x="0" y="0" width="470" height="340" rx="10" fill="#F8FAFC" stroke="#BAE6FD" stroke-width="1.2" filter="url(#shadowCard)"/>
+            <rect x="12" y="12" width="446" height="30" rx="6" fill="#E0F2FE"/>
+            <text x="25" y="32" font-family="'Segoe UI', Roboto, sans-serif" font-size="13.5" font-weight="700" fill="#0369A1">Interactive Scheme Recommendation Deck</text>
+
+            <!-- Card item 1 -->
+            <rect x="18" y="54" width="434" height="122" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+            <rect x="28" y="64" width="115" height="20" rx="4" fill="#DCFCE7" stroke="#16A34A" stroke-width="0.8"/>
+            <text x="85" y="78" font-family="'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="800" fill="#15803D" text-anchor="middle">DIRECT - GROWTH</text>
+            <text x="150" y="78" font-family="'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="700" fill="#16A34A">0.50%–1.50% Fee Saved</text>
+            
+            <text x="28" y="102" font-family="'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700" fill="#0F172A">Parag Parikh Flexi Cap Fund (Direct)</text>
+            <text x="28" y="120" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#64748B">NAV: ₹84.32 | 1Y: +21.4% | 5Y: +18.9% CAGR | TER: 0.62%</text>
+            
+            <rect x="28" y="132" width="280" height="8" rx="4" fill="#E2E8F0"/>
+            <rect x="28" y="132" width="140" height="8" rx="4" fill="#0284C7"/>
+            <text x="320" y="140" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#0284C7">₹4,000 / mo (40%)</text>
+            <text x="28" y="160" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#64748B">Top Holdings: HDFC Bank, Bajaj Holdings, ITC, Power Grid</text>
+
+            <!-- Card item 2 -->
+            <rect x="18" y="186" width="434" height="88" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+            <rect x="28" y="196" width="115" height="18" rx="4" fill="#DCFCE7" stroke="#16A34A" stroke-width="0.8"/>
+            <text x="85" y="209" font-family="'Segoe UI', Roboto, sans-serif" font-size="9.5" font-weight="800" fill="#15803D" text-anchor="middle">DIRECT - GROWTH</text>
+            <text x="28" y="232" font-family="'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">Mirae Asset Large &amp; Midcap Fund</text>
+            <text x="28" y="248" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" fill="#64748B">Alloc: ₹3,000 / mo (30%) | 5Y: +19.4% CAGR | TER: 0.58%</text>
+            <text x="28" y="264" font-family="'Segoe UI', Roboto, sans-serif" font-size="10" fill="#64748B">Top Holdings: ICICI Bank, RIL, L&amp;T, Infosys, SBI</text>
+
+            <rect x="18" y="286" width="434" height="42" rx="6" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1"/>
+            <text x="30" y="306" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#166534">Fiduciary Regulatory Guarantee:</text>
+            <text x="30" y="321" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#15803D">100% Direct plans only • Zero Regular plan distributor commissions</text>
+        </g>
+
+        <!-- Card 3: Portfolio & Execution -->
+        <g transform="translate(80, 948)">
+            <rect x="0" y="0" width="470" height="445" rx="10" fill="#F8FAFC" stroke="#BAE6FD" stroke-width="1.2" filter="url(#shadowCard)"/>
+            <rect x="12" y="12" width="446" height="30" rx="6" fill="#E0F2FE"/>
+            <text x="25" y="32" font-family="'Segoe UI', Roboto, sans-serif" font-size="13.5" font-weight="700" fill="#0369A1">Portfolio &amp; SIP Execution Dashboard</text>
+
+            <text x="18" y="66" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#0284C7">• Double-Entry Unit Holdings:</text>
+            <text x="30" y="84" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">Track exact mutual fund units, invested capital &amp; XIRR</text>
+
+            <text x="18" y="112" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#0284C7">• Goal Inversion &amp; SIP Calculator:</text>
+            <text x="30" y="130" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">Reverse-calculates required monthly commitment for targets</text>
+
+            <text x="18" y="158" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#0284C7">• Step-Up SIP Simulation Module:</text>
+            <text x="30" y="176" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">Interactive charts showing 5%–15% annual salary increments</text>
+
+            <text x="18" y="204" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#0284C7">• SEBI Investor Risk Assessment Questionnaire:</text>
+            <rect x="20" y="216" width="430" height="52" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+            <text x="30" y="235" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" fill="#64748B">Risk Profiler: Age (26), Horizon (15y), Volatility Tolerance (Moderate)</text>
+            <text x="30" y="255" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700" fill="#0284C7">Evaluated Investor Risk Score: 3.2 / 5.0 (Moderate-Aggressive)</text>
+
+            <text x="18" y="294" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#0284C7">• Security &amp; Token Storage:</text>
+            <text x="30" y="312" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">Encrypted JWT tokens in SecureStore / Keychain</text>
+            <text x="30" y="330" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">Perimeter isolation: zero unencrypted PAN transit to cloud</text>
+
+            <rect x="18" y="365" width="434" height="60" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+            <text x="235" y="388" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#1E40AF" text-anchor="middle">Technology Stack: React Native 0.74 • Expo SDK 54</text>
+            <text x="235" y="408" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" fill="#3B82F6" text-anchor="middle">Native iOS &amp; Android Deployable • Clean Declarative UI</text>
+        </g>
+    </g>
+    
+    <g id="Tier2_Gateway">
+        <rect x="605" y="190" width="540" height="1230" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadowMain)"/>
+        
+        <!-- Header -->
+        <rect x="605" y="190" width="540" height="60" rx="16" fill="url(#tier2Grad)"/>
+        <rect x="605" y="230" width="540" height="20" fill="url(#tier2Grad)"/>
+        <text x="630" y="224" font-family="'Segoe UI', Roboto, sans-serif" font-size="17" font-weight="800" fill="#FFFFFF">TIER 2: API GATEWAY &amp; DATA ORCHESTRATOR</text>
+        <text x="630" y="242" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="500" fill="#E0E7FF">Node.js / Express.js / TypeScript Server (Port :3001)</text>
+
+        <!-- Card 1: Auth & Gateway -->
+        <g transform="translate(625, 266)">
+            <rect x="0" y="0" width="500" height="235" rx="10" fill="#F8FAFC" stroke="#C7D2FE" stroke-width="1.2" filter="url(#shadowCard)"/>
+            <rect x="12" y="12" width="476" height="30" rx="6" fill="#EEF2FF"/>
+            <text x="25" y="32" font-family="'Segoe UI', Roboto, sans-serif" font-size="13.5" font-weight="700" fill="#3730A3">Security &amp; Session Gateway</text>
+
+            <text x="18" y="66" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#4F46E5">• JWT Authentication Middleware:</text>
+            <text x="30" y="84" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">Validates user authorization headers &amp; cryptographic signatures</text>
+
+            <text x="18" y="112" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#4F46E5">• User Profile Context Assembly:</text>
+            <text x="30" y="130" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">Queries database for age, tax bracket, portfolio holdings &amp; risk score</text>
+
+            <text x="18" y="158" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#4F46E5">• DPDP Act 2023 Statutory Privacy Protection:</text>
+            <text x="30" y="176" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">Masks investor PAN and bank account details prior to model routing</text>
+            <text x="30" y="194" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">Guarantees zero unencrypted transit or cloud leakage</text>
+
+            <rect x="15" y="206" width="470" height="18" rx="4" fill="#EEF2FF"/>
+            <text x="250" y="219" font-family="'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="600" fill="#4F46E5" text-anchor="middle">Role-Based Access Control • Rate Limiting: 100 req/min/IP</text>
+        </g>
+
+        <!-- Card 2: Advisor Proxy -->
+        <g transform="translate(625, 516)">
+            <rect x="0" y="0" width="500" height="240" rx="10" fill="#F8FAFC" stroke="#C7D2FE" stroke-width="1.2" filter="url(#shadowCard)"/>
+            <rect x="12" y="12" width="476" height="30" rx="6" fill="#EEF2FF"/>
+            <text x="25" y="32" font-family="'Segoe UI', Roboto, sans-serif" font-size="13.5" font-weight="700" fill="#3730A3">Advisor Streaming Proxy (/api/advisor/chat/stream)</text>
+
+            <text x="18" y="66" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#4F46E5">• Bidirectional SSE Stream Orchestration:</text>
+            <text x="30" y="84" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">Pipes chunks directly from AI engine to client EventSource</text>
+
+            <text x="18" y="112" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#4F46E5">• Multi-Turn Prompt Packing:</text>
+            <text x="30" y="130" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">Fuses user prompt with active portfolio context and risk tier</text>
+
+            <text x="18" y="158" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#4F46E5">• Latency &amp; Error Monitoring:</text>
+            <text x="30" y="176" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">Instruments Time-to-First-Token (TTFT) and throughput</text>
+
+            <rect x="18" y="196" width="464" height="30" rx="6" fill="#EDE9FE" stroke="#C4B5FD" stroke-width="0.8"/>
+            <text x="250" y="215" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700" fill="#5B21B6" text-anchor="middle">Non-Blocking Async Pipe • Express Router • RxJS Event Streams</text>
+        </g>
+
+        <!-- Card 3: Dual Ingestion -->
+        <g transform="translate(625, 772)">
+            <rect x="0" y="0" width="500" height="345" rx="10" fill="#F8FAFC" stroke="#C7D2FE" stroke-width="1.2" filter="url(#shadowCard)"/>
+            <rect x="12" y="12" width="476" height="30" rx="6" fill="#EEF2FF"/>
+            <text x="25" y="32" font-family="'Segoe UI', Roboto, sans-serif" font-size="13.5" font-weight="700" fill="#3730A3">Dual Data Ingestion &amp; Sync Engine</text>
+
+            <!-- API 1 -->
+            <rect x="18" y="52" width="464" height="115" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+            <rect x="28" y="62" width="165" height="20" rx="4" fill="#EEF2FF" stroke="#6366F1" stroke-width="0.8"/>
+            <text x="110" y="76" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="700" fill="#4338CA" text-anchor="middle">API 1: AMFI Daily Feed</text>
+            <text x="205" y="76" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#4F46E5">Nightly 23:15 IST (NAVAll.txt)</text>
+            
+            <text x="28" y="102" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">• Ingests 14,361 mutual fund NAV disclosure records</text>
+            <text x="28" y="120" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">• Fast PostgreSQL UNNEST bulk upsert in ~1.03 seconds</text>
+            <text x="28" y="138" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">• Flags merged/defunct schemes into quarantine storage</text>
+
+            <!-- API 2 -->
+            <rect x="18" y="180" width="464" height="135" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+            <rect x="28" y="190" width="170" height="20" rx="4" fill="#EEF2FF" stroke="#6366F1" stroke-width="0.8"/>
+            <text x="113" y="204" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="700" fill="#4338CA" text-anchor="middle">API 2: MFAPI.in Timeseries</text>
+            <text x="210" y="204" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#4F46E5">6x Parallel Worker Pool</text>
+
+            <text x="28" y="230" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">• Fetches 10-year historical NAV timeseries per scheme</text>
+            <text x="28" y="248" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">• Weekly Sunday 6:00 AM recalculation of 1Y, 3Y, 5Y, 10Y CAGR</text>
+            <text x="28" y="266" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">• Computes Sharpe, Sortino, Alpha, Standard Deviation</text>
+            <text x="28" y="284" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">• Populates fund_scores &amp; fund_performance tables</text>
+        </g>
+
+        <!-- Card 4: SIP Engine -->
+        <g transform="translate(625, 1132)">
+            <rect x="0" y="0" width="500" height="260" rx="10" fill="#F8FAFC" stroke="#C7D2FE" stroke-width="1.2" filter="url(#shadowCard)"/>
+            <rect x="12" y="12" width="476" height="30" rx="6" fill="#EEF2FF"/>
+            <text x="25" y="32" font-family="'Segoe UI', Roboto, sans-serif" font-size="13.5" font-weight="700" fill="#3730A3">Automated SIP Execution Engine (9:05 AM IST)</text>
+
+            <text x="18" y="66" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#4F46E5">• Daily Cron Job (processDueSIPs):</text>
+            <text x="30" y="84" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">Scans user portfolios for due monthly investment mandates</text>
+
+            <text x="18" y="112" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#4F46E5">• Exchange Clearing Simulation:</text>
+            <text x="30" y="130" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">Simulates order execution against BSE StAR MF / NSE NMF II</text>
+
+            <text x="18" y="158" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#4F46E5">• Double-Entry Ledger Posting:</text>
+            <text x="30" y="176" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">Allots fractional units based on official T-day closing NAV</text>
+            <text x="30" y="194" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">Records transaction hash, timestamp &amp; folio number</text>
+
+            <rect x="18" y="216" width="464" height="28" rx="6" fill="#EDE9FE"/>
+            <text x="250" y="234" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#5B21B6" text-anchor="middle">Automated Reconciliation • Zero Manual Distributor Brokerage</text>
+        </g>
+    </g>
+    
+    <g id="Tier3_Database">
+        <rect x="1180" y="190" width="520" height="1230" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadowMain)"/>
+        
+        <!-- Header -->
+        <rect x="1180" y="190" width="520" height="60" rx="16" fill="url(#tier3Grad)"/>
+        <rect x="1180" y="230" width="520" height="20" fill="url(#tier3Grad)"/>
+        <text x="1205" y="224" font-family="'Segoe UI', Roboto, sans-serif" font-size="17" font-weight="800" fill="#FFFFFF">TIER 3: RELATIONAL GROUNDING STORE</text>
+        <text x="1205" y="242" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="500" fill="#CCFBF1">PostgreSQL 16 Enterprise Database (37,882 Schemes)</text>
+
+        <!-- Card 1: Scheme Partitioning -->
+        <g transform="translate(1200, 266)">
+            <rect x="0" y="0" width="480" height="295" rx="10" fill="#F8FAFC" stroke="#99F6E4" stroke-width="1.2" filter="url(#shadowCard)"/>
+            <rect x="12" y="12" width="456" height="30" rx="6" fill="#CCFBF1"/>
+            <text x="25" y="32" font-family="'Segoe UI', Roboto, sans-serif" font-size="13.5" font-weight="700" fill="#0F766E">Scheme Partitioning &amp; Master Catalog</text>
+
+            <rect x="18" y="52" width="210" height="65" rx="8" fill="#FFFFFF" stroke="#CCFBF1" stroke-width="1"/>
+            <text x="123" y="76" font-family="'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="900" fill="#0D9488" text-anchor="middle">37,882</text>
+            <text x="123" y="98" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#115E59" text-anchor="middle">Total Database Schemes</text>
+
+            <rect x="248" y="52" width="210" height="65" rx="8" fill="#FFFFFF" stroke="#CCFBF1" stroke-width="1"/>
+            <text x="353" y="76" font-family="'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="900" fill="#059669" text-anchor="middle">8,853</text>
+            <text x="353" y="98" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#065F46" text-anchor="middle">Active Open-Ended Schemes</text>
+
+            <rect x="18" y="126" width="210" height="65" rx="8" fill="#FFFFFF" stroke="#FEF3C7" stroke-width="1"/>
+            <text x="123" y="150" font-family="'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="900" fill="#D97706" text-anchor="middle">2,184</text>
+            <text x="123" y="172" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="middle">Eligible Direct-Growth Funds</text>
+
+            <rect x="248" y="126" width="210" height="65" rx="8" fill="#FFFFFF" stroke="#FEE2E2" stroke-width="1"/>
+            <text x="353" y="150" font-family="'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="900" fill="#DC2626" text-anchor="middle">29,029</text>
+            <text x="353" y="172" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#991B1B" text-anchor="middle">Quarantined Defunct / Closed</text>
+
+            <rect x="18" y="202" width="444" height="78" rx="6" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1"/>
+            <text x="30" y="224" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="800" fill="#166534">Defunct Scheme Quarantine Mechanism:</text>
+            <text x="30" y="242" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" fill="#15803D">Hard filter: WHERE is_active = TRUE AND plan = 'Direct'</text>
+            <text x="30" y="260" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" fill="#15803D">Prevents hallucination of 4,200+ merged/closed schemes (2021–2024)</text>
+        </g>
+
+        <!-- Card 2: 14 Relational Tables -->
+        <g transform="translate(1200, 576)">
+            <rect x="0" y="0" width="480" height="495" rx="10" fill="#F8FAFC" stroke="#99F6E4" stroke-width="1.2" filter="url(#shadowCard)"/>
+            <rect x="12" y="12" width="456" height="30" rx="6" fill="#CCFBF1"/>
+            <text x="25" y="32" font-family="'Segoe UI', Roboto, sans-serif" font-size="13.5" font-weight="700" fill="#0F766E">14 Relational Schema Tables</text>
+
+            <g font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5">
+                <rect x="18" y="52" width="444" height="42" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+                <text x="28" y="70" font-weight="700" fill="#0D9488">funds (37,882 rows)</text>
+                <text x="28" y="86" fill="#64748B">ISIN, AMFI code, scheme name, AMC, category, benchmark</text>
+
+                <rect x="18" y="100" width="444" height="42" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+                <text x="28" y="118" font-weight="700" fill="#0D9488">fund_performance (37,764 rows)</text>
+                <text x="28" y="134" fill="#64748B">Rolling CAGRs (1M, 6M, 1Y, 3Y, 5Y, 10Y), market holiday lookups</text>
+
+                <rect x="18" y="148" width="444" height="42" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+                <text x="28" y="166" font-weight="700" fill="#0D9488">fund_holdings (2,480 rows)</text>
+                <text x="28" y="182" fill="#64748B">Top 10 portfolio equity holdings across 248 flagship funds</text>
+
+                <rect x="18" y="196" width="444" height="42" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+                <text x="28" y="214" font-weight="700" fill="#0D9488">fund_scores (19,968 rows)</text>
+                <text x="28" y="230" fill="#64748B">Multi-factor suitability scores (Alpha, Sharpe, Sortino, TER)</text>
+
+                <rect x="18" y="244" width="444" height="42" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+                <text x="28" y="262" font-weight="700" fill="#0D9488">fund_descriptions (6,677 rows)</text>
+                <text x="28" y="278" fill="#64748B">Qualitative philosophies &amp; SEBI statutory riskometer ratings</text>
+
+                <rect x="18" y="292" width="444" height="42" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+                <text x="28" y="310" font-weight="700" fill="#0D9488">multi_asset_rates (8 rows)</text>
+                <text x="28" y="326" fill="#64748B">Statutory benchmarks (PPF 7.1%, SSY 8.2%, SGB 2.5%, Repo 6.5%)</text>
+
+                <rect x="18" y="340" width="444" height="42" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+                <text x="28" y="358" font-weight="700" fill="#0D9488">user_portfolio (Dynamic Ledger)</text>
+                <text x="28" y="374" fill="#64748B">Double-entry unit balances, cost basis, unrealized capital gains</text>
+
+                <rect x="18" y="388" width="444" height="42" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+                <text x="28" y="406" font-weight="700" fill="#0D9488">transactions (Immutable Audit Log)</text>
+                <text x="28" y="422" fill="#64748B">Historical buy/sell records, NAV timestamps, FIFO tax lots</text>
+
+                <rect x="18" y="440" width="444" height="34" rx="6" fill="#F0FDFA" stroke="#99F6E4" stroke-width="0.8"/>
+                <text x="240" y="461" fill="#0F766E" font-weight="700" text-anchor="middle">+ 6 Auth, Audit, Mandate, Benchmarking &amp; System State Tables</text>
+            </g>
+        </g>
+
+        <!-- Card 3: Indexing & Latency -->
+        <g transform="translate(1200, 1086)">
+            <rect x="0" y="0" width="480" height="305" rx="10" fill="#F8FAFC" stroke="#99F6E4" stroke-width="1.2" filter="url(#shadowCard)"/>
+            <rect x="12" y="12" width="456" height="30" rx="6" fill="#CCFBF1"/>
+            <text x="25" y="32" font-family="'Segoe UI', Roboto, sans-serif" font-size="13.5" font-weight="700" fill="#0F766E">B-Tree Indexing &amp; Query Latencies</text>
+
+            <text x="18" y="66" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#0D9488">• Composite B-Tree Indexes:</text>
+            <text x="30" y="84" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">idx_funds_active_plan (is_active, plan, category)</text>
+            <text x="30" y="102" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">idx_fund_perf_code (scheme_code, cagr_5y DESC)</text>
+
+            <text x="18" y="130" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#0D9488">• Query Execution Time:</text>
+            <rect x="20" y="140" width="440" height="34" rx="6" fill="#FFFFFF" stroke="#0D9488" stroke-width="1"/>
+            <text x="30" y="162" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="800" fill="#0F766E">12.2 ms Average Ingestion &amp; Candidate Retrieval Latency</text>
+
+            <text x="18" y="196" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#0D9488">• Zero Stale NAV Invariant:</text>
+            <text x="30" y="214" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">PostgreSQL UNNEST updates all active schemes nightly</text>
+            <text x="30" y="232" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#475569">Zero reliance on outdated static training weights</text>
+
+            <rect x="18" y="252" width="444" height="35" rx="6" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1"/>
+            <text x="240" y="274" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#115E59" text-anchor="middle">ACID Double-Entry Integrity • Local PostgreSQL 16 Instance</text>
+        </g>
+    </g>
+    
+    <g id="Tier4_EdgeAI">
+        <rect x="1735" y="190" width="1005" height="1230" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadowMain)"/>
+        
+        <!-- Header -->
+        <rect x="1735" y="190" width="1005" height="60" rx="16" fill="url(#tier4Grad)"/>
+        <rect x="1735" y="230" width="1005" height="20" fill="url(#tier4Grad)"/>
+        <text x="1765" y="224" font-family="'Segoe UI', Roboto, sans-serif" font-size="17" font-weight="800" fill="#FFFFFF">TIER 4: ON-PREMISES NEURO-SYMBOLIC AI CORE (MentraFiAI)</text>
+        <text x="1765" y="242" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="500" fill="#F5D0FE">Local Edge Workstation (NVIDIA GTX 1650 4GB VRAM • 75W TDP • Sub-Second Inference)</text>
+
+        <!-- STAGE 1: NEURAL ENCODERS -->
+        <g transform="translate(1755, 266)">
+            <rect x="0" y="0" width="965" height="305" rx="10" fill="#F8FAFC" stroke="#DDD6FE" stroke-width="1.2" filter="url(#shadowCard)"/>
+            <rect x="12" y="12" width="941" height="32" rx="6" fill="#F3E8FF"/>
+            <text x="25" y="33" font-family="'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="800" fill="#6B21A8">
+                STAGE 1: PARALLEL NEURAL SEMANTIC DECODING (Dual Transformer Encoders)
+            </text>
+
+            <!-- Network 1 -->
+            <g transform="translate(18, 56)">
+                <rect x="0" y="0" width="450" height="230" rx="8" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1"/>
+                <rect x="12" y="12" width="220" height="22" rx="4" fill="#F3E8FF"/>
+                <text x="122" y="27" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700" fill="#6B21A8" text-anchor="middle">Network 1: Intent &amp; Risk (N1)</text>
+                <text x="245" y="27" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="800" fill="#7C3AED">10.65M Params</text>
+
+                <text x="15" y="55" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#334155">• Architecture: 8-Layer Transformer Encoder (d=256, 4 heads)</text>
+                <text x="15" y="74" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#334155">• Dual Classification Heads:</text>
+                <text x="25" y="92" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" fill="#6B21A8">1. Intent Head (5 classes): SIP, Goal, Comparison, Tax, Review</text>
+                <text x="25" y="109" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" fill="#6B21A8">2. Risk Regression Head: Investor capacity score (1.0 to 5.0)</text>
+                <text x="15" y="130" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#334155">• Held-out Intent Accuracy: 98.4% | MAE: 0.12</text>
+                <text x="15" y="149" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#334155">• Inference Latency: 8.8 ms (Batched PyTorch FP32/FP16)</text>
+                
+                <rect x="15" y="166" width="420" height="48" rx="6" fill="#FAF5FF" stroke="#E9D5FF" stroke-width="0.8"/>
+                <text x="25" y="186" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#6B21A8">Example Extracted Intent:</text>
+                <text x="25" y="204" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="600" fill="#7C3AED">Intent: SIP_ALLOCATION | Predicted Risk Score: 3.2 (Moderate)</text>
+            </g>
+
+            <!-- Network 2 -->
+            <g transform="translate(497, 56)">
+                <rect x="0" y="0" width="450" height="230" rx="8" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1"/>
+                <rect x="12" y="12" width="225" height="22" rx="4" fill="#F3E8FF"/>
+                <text x="124" y="27" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700" fill="#6B21A8" text-anchor="middle">Network 2: Slot Parser (N2)</text>
+                <text x="250" y="27" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="800" fill="#7C3AED">15.26M Params</text>
+
+                <text x="15" y="55" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#334155">• Architecture: 8-Layer Bidirectional Encoder (d=320, 5 heads)</text>
+                <text x="15" y="74" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#334155">• Token-Level BIO Sequence Tagger (12 slot categories):</text>
+                <text x="25" y="92" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" fill="#6B21A8">B-AMT, I-AMT, B-HORIZON, B-ASSET, B-AMC, B-MODE...</text>
+                <text x="15" y="112" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#334155">• Investment Mode Head: SIP (Periodic) vs. Lump-sum</text>
+                <text x="15" y="130" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#334155">• Held-out Entity Token F1: 97.8% | Inference Latency: 11.5 ms</text>
+
+                <rect x="15" y="166" width="420" height="48" rx="6" fill="#FAF5FF" stroke="#E9D5FF" stroke-width="0.8"/>
+                <text x="25" y="186" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#6B21A8">Extracted Slots from Query:</text>
+                <text x="25" y="204" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="600" fill="#7C3AED">Amount: ₹10,000 | Horizon: 15 Years | Mode: SIP | Age: 26</text>
+            </g>
+        </g>
+
+        <!-- Downward arrow 1 -->
+        <g transform="translate(1755, 571)">
+            <path d="M 482 0 L 482 19" fill="none" stroke="#D97706" stroke-width="2.5" marker-end="url(#mOrange)"/>
+            <rect x="250" y="-1" width="465" height="20" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+            <text x="482" y="13" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="700" fill="#92400E" text-anchor="middle">
+                Extracted Parameters Dispatched to Closed-Form Solvers: (P=₹10k, n=15y, risk=3.2, mode=SIP)
+            </text>
+        </g>
+
+        <!-- STAGE 2: DETERMINISTIC SYMBOLIC SOLVERS -->
+        <g transform="translate(1755, 592)">
+            <rect x="0" y="0" width="965" height="350" rx="10" fill="#F8FAFC" stroke="#FDE68A" stroke-width="1.4" filter="url(#shadowCard)"/>
+            <rect x="12" y="12" width="941" height="32" rx="6" fill="#FEF3C7"/>
+            <text x="25" y="33" font-family="'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="800" fill="#92400E">
+                STAGE 2: DETERMINISTIC SYMBOLIC FINANCIAL &amp; STATUTORY SOLVERS (CPU, 0.4 ms)
+            </text>
+
+            <!-- Sub 1 -->
+            <g transform="translate(18, 56)">
+                <rect x="0" y="0" width="298" height="275" rx="8" fill="#FFFFFF" stroke="#FBBF24" stroke-width="0.9"/>
+                <text x="14" y="24" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#B45309">Closed-Form Compounding</text>
+
+                <text x="12" y="50" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#92400E">• Annuity-Due Monthly SIP:</text>
+                <rect x="12" y="58" width="274" height="28" rx="4" fill="#FFFBEB" stroke="#FCD34D" stroke-width="0.7"/>
+                <text x="20" y="76" font-family="'Courier New', monospace" font-size="10" font-weight="700" fill="#78350F">FV = P·[((1+i)ⁿ - 1)/i]·(1+i)</text>
+
+                <text x="12" y="106" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#92400E">• Goal Inversion Formula:</text>
+                <rect x="12" y="114" width="274" height="28" rx="4" fill="#FFFBEB" stroke="#FCD34D" stroke-width="0.7"/>
+                <text x="20" y="132" font-family="'Courier New', monospace" font-size="10" font-weight="700" fill="#78350F">Preq = ⌈FV·i / (((1+i)ⁿ - 1)(1+i))⌉</text>
+
+                <text x="12" y="162" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#92400E">• 10% Annual Step-Up SIP:</text>
+                <rect x="12" y="170" width="274" height="28" rx="4" fill="#FFFBEB" stroke="#FCD34D" stroke-width="0.7"/>
+                <text x="20" y="188" font-family="'Courier New', monospace" font-size="9.5" font-weight="700" fill="#78350F">FVstep = ∑ Py·[((1+i)¹²-1)/i]·(1+i)...</text>
+
+                <rect x="12" y="208" width="274" height="54" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+                <text x="20" y="226" font-family="'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="700" fill="#92400E">Evaluated Example Result:</text>
+                <text x="20" y="242" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="800" fill="#B45309">FV = ₹50,45,760 (12% CAGR, 15y)</text>
+                <text x="20" y="256" font-family="'Segoe UI', Roboto, sans-serif" font-size="9.5" fill="#78350F">Zero float truncation • Exact integer</text>
+            </g>
+
+            <!-- Sub 2 -->
+            <g transform="translate(332, 56)">
+                <rect x="0" y="0" width="298" height="275" rx="8" fill="#FFFFFF" stroke="#FBBF24" stroke-width="0.9"/>
+                <text x="14" y="24" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#B45309">Rupee Budget Sum Invariance</text>
+
+                <text x="12" y="50" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#92400E">• Fiduciary Conservation Law:</text>
+                <rect x="12" y="58" width="274" height="28" rx="4" fill="#FFFBEB" stroke="#FCD34D" stroke-width="0.7"/>
+                <text x="45" y="77" font-family="'Courier New', monospace" font-size="11.5" font-weight="700" fill="#78350F">∑ pⱼ = P (Exact 100%)</text>
+
+                <text x="12" y="106" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#92400E">• Allocation Allocation Algorithm:</text>
+                <text x="12" y="124" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#334155">1. Split target weights: w₁, w₂, w₃</text>
+                <text x="12" y="142" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#334155">2. Integer floor: Pⱼ = ⌊P · wⱼ⌋</text>
+                <text x="12" y="160" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#334155">3. Residual absorbed by anchor fund:</text>
+                <rect x="12" y="168" width="274" height="26" rx="4" fill="#FFFBEB" stroke="#FCD34D" stroke-width="0.7"/>
+                <text x="20" y="185" font-family="'Courier New', monospace" font-size="9.5" font-weight="700" fill="#78350F">P₁ ← P₁ + (P - ∑ Pⱼ)</text>
+
+                <rect x="12" y="204" width="274" height="58" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+                <text x="20" y="222" font-family="'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="700" fill="#92400E">Allocated Rupees (P = ₹10,000):</text>
+                <text x="20" y="238" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="800" fill="#B45309">₹4,000 + ₹3,000 + ₹3,000 = ₹10,000</text>
+                <text x="20" y="254" font-family="'Segoe UI', Roboto, sans-serif" font-size="9.5" fill="#78350F">0.0% Rupee Leakage • 100% Conserved</text>
+            </g>
+
+            <!-- Sub 3 -->
+            <g transform="translate(646, 56)">
+                <rect x="0" y="0" width="300" height="275" rx="8" fill="#FFFFFF" stroke="#FBBF24" stroke-width="0.9"/>
+                <text x="14" y="24" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#B45309">2026 Indian Statutory Tax Rules</text>
+
+                <text x="12" y="50" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#92400E">• Equity LTCG Tax (&gt; 12 Months):</text>
+                <text x="20" y="68" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" fill="#334155">12.5% on gains exceeding ₹1.25 Lakh/yr</text>
+                <text x="20" y="84" font-family="'Segoe UI', Roboto, sans-serif" font-size="10" fill="#B45309">(Finance Act 2024 / Income-tax Act 2025)</text>
+
+                <text x="12" y="108" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#92400E">• Equity STCG Tax (≤ 12 Months):</text>
+                <text x="20" y="126" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" fill="#334155">Flat 20.0% statutory redemption tax</text>
+
+                <text x="12" y="150" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#92400E">• Debt Mutual Funds &amp; ELSS:</text>
+                <text x="20" y="168" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#334155">Debt: Taxed at investor marginal slab</text>
+                <text x="20" y="186" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#334155">ELSS: Section 80C with 3-year lock-in</text>
+
+                <rect x="12" y="204" width="276" height="58" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.8"/>
+                <text x="20" y="222" font-family="'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="700" fill="#92400E">Fiduciary Regulatory Guarantee:</text>
+                <text x="20" y="238" font-family="'Segoe UI', Roboto, sans-serif" font-size="10" fill="#B45309">Zero Western 401(k) / IRA contamination</text>
+                <text x="20" y="254" font-family="'Segoe UI', Roboto, sans-serif" font-size="9.5" fill="#78350F">100.0% Domestic Tax Law Alignment</text>
+            </g>
+        </g>
+
+        <!-- Downward arrow 2 -->
+        <g transform="translate(1755, 942)">
+            <path d="M 482 0 L 482 18" fill="none" stroke="#7C3AED" stroke-width="2.5" marker-end="url(#mPurple)"/>
+            <rect x="235" y="-1" width="495" height="20" rx="4" fill="#F3E8FF" stroke="#7C3AED" stroke-width="0.8"/>
+            <text x="482" y="13" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="700" fill="#6B21A8" text-anchor="middle">
+                Deterministic Values (FV = ₹50.45L, ₹4k+₹3k+₹3k, LTCG 12.5%) &amp; Direct-Growth DB Records Fed to N3
+            </text>
+        </g>
+
+        <!-- STAGE 3: GENERATIVE SLM -->
+        <g transform="translate(1755, 962)">
+            <rect x="0" y="0" width="965" height="430" rx="10" fill="#F8FAFC" stroke="#DDD6FE" stroke-width="1.2" filter="url(#shadowCard)"/>
+            <rect x="12" y="12" width="941" height="32" rx="6" fill="#F3E8FF"/>
+            <text x="25" y="33" font-family="'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="800" fill="#6B21A8">
+                STAGE 3: CAUSAL GENERATIVE SLM &amp; COMPLIANCE SAFEGUARDS (N3 + Guards)
+            </text>
+
+            <!-- Network 3 Details Box -->
+            <g transform="translate(18, 56)">
+                <rect x="0" y="0" width="560" height="355" rx="8" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1"/>
+                <rect x="12" y="12" width="280" height="24" rx="4" fill="#F3E8FF"/>
+                <text x="152" y="28" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#6B21A8" text-anchor="middle">Network 3: Causal Generative SLM (N3)</text>
+                <text x="310" y="28" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="800" fill="#7C3AED">102.46M Total Params</text>
+
+                <text x="18" y="60" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#334155">• Architecture: 14-Layer Decoder-Only Causal Transformer</text>
+                <text x="18" y="80" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#334155">• Hidden Dimension: d = 768 | Non-Embedding Params: 90.17M</text>
+                <text x="18" y="100" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#334155">• Attention: Grouped-Query Attention (GQA 3:1) — 12 Query, 4 KV Heads</text>
+                <text x="18" y="120" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#334155">• Activation: SwiGLU Non-Linear FFN (d_ffn = 2,112)</text>
+                <text x="18" y="140" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#334155">• Positional Encoding: Rotary Embeddings (RoPE, θ = 10,000, 1024 Context)</text>
+                <text x="18" y="160" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#334155">• Normalization: Pre-RMSNorm (ε = 1e-5) | Domain BPE Vocab: 16,000</text>
+                
+                <text x="18" y="190" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#6B21A8">• Runtime Performance on NVIDIA GTX 1650 (75W GPU):</text>
+                <rect x="18" y="202" width="524" height="65" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+                <text x="32" y="225" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#334155">Generation Speed: <tspan font-weight="700" fill="#0284C7">105.0 tokens / sec</tspan> (FP32 Cuda Cores)</text>
+                <text x="32" y="247" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#334155">Time to First Token (TTFT): <tspan font-weight="700" fill="#0284C7">308.9 ms</tspan> | SLM Narrative: <tspan font-weight="700" fill="#0284C7">619.0 ms</tspan></text>
+
+                <rect x="18" y="280" width="524" height="60" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+                <text x="32" y="303" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#1E40AF">Total System Memory Footprint:</text>
+                <text x="32" y="323" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="800" fill="#0284C7">1.74 GB Peak VRAM (Weights: 513MB, CUDA: ~520MB, KV: 28MB)</text>
+            </g>
+
+            <!-- Verification Filter & Output Box -->
+            <g transform="translate(598, 56)">
+                <rect x="0" y="0" width="348" height="355" rx="8" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1"/>
+                
+                <!-- Filter 1 -->
+                <rect x="14" y="14" width="320" height="98" rx="6" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="0.9"/>
+                <text x="25" y="34" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#BE123C">Deterministic Regex Verifier</text>
+                <text x="25" y="56" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#334155">• Cross-checks all generated numbers</text>
+                <text x="25" y="73" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#334155">• Matches against Stage 2 symbolic values</text>
+                <text x="25" y="90" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#334155">• Rejects token hallucination (99.8% fidelity)</text>
+
+                <!-- Filter 2 -->
+                <rect x="14" y="122" width="320" height="98" rx="6" fill="#F0FDF4" stroke="#86EFAC" stroke-width="0.9"/>
+                <text x="25" y="142" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#15803D">Statutory &amp; Format Guardrails</text>
+                <text x="25" y="164" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#334155">• Formats numbers to ₹ Lakhs &amp; ₹ Crores</text>
+                <text x="25" y="181" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#334155">• Appends mandatory SEBI risk disclaimers</text>
+                <text x="25" y="198" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#334155">• Anti-repetition &amp; grammar sanity filters</text>
+
+                <!-- Final Stream Output -->
+                <rect x="14" y="230" width="320" height="110" rx="6" fill="#ECFDF5" stroke="#34D399" stroke-width="1.2"/>
+                <text x="25" y="254" font-family="'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="800" fill="#047857">Server-Sent Events (SSE) Stream</text>
+                <text x="25" y="278" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#065F46">Streams ~65 tokens in 619 ms</text>
+                <text x="25" y="296" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" fill="#065F46">Delivers verified explanation to client</text>
+                <text x="25" y="320" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#059669">Total End-to-End Latency: 949.0 ms</text>
+            </g>
+        </g>
+    </g>
+    
+    <g id="InterTierConnectors">
+        <!-- Client -> Gateway -->
+        <path d="M 570 270 L 605 270" fill="none" stroke="#0284C7" stroke-width="2.5" marker-end="url(#mBlue)"/>
+        <rect x="548" y="246" width="80" height="20" rx="4" fill="#FFFFFF" stroke="#0284C7" stroke-width="1"/>
+        <text x="588" y="260" font-family="'Segoe UI', Roboto, sans-serif" font-size="9.5" font-weight="700" fill="#0284C7" text-anchor="middle">HTTP POST</text>
+
+        <!-- Gateway -> Client -->
+        <path d="M 605 315 L 570 315" fill="none" stroke="#059669" stroke-width="2.5" marker-end="url(#mEmerald)"/>
+        <rect x="543" y="320" width="90" height="20" rx="4" fill="#FFFFFF" stroke="#059669" stroke-width="1"/>
+        <text x="588" y="334" font-family="'Segoe UI', Roboto, sans-serif" font-size="9.5" font-weight="700" fill="#059669" text-anchor="middle">SSE Stream</text>
+
+        <!-- Gateway -> DB -->
+        <path d="M 1145 745 L 1180 745" fill="none" stroke="#4F46E5" stroke-width="2.5" marker-end="url(#mIndigo)"/>
+        <rect x="1120" y="720" width="85" height="20" rx="4" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1"/>
+        <text x="1162" y="734" font-family="'Segoe UI', Roboto, sans-serif" font-size="9.5" font-weight="700" fill="#4F46E5" text-anchor="middle">UNNEST Bulk</text>
+
+        <path d="M 1180 790 L 1145 790" fill="none" stroke="#0D9488" stroke-width="2.5" marker-end="url(#mEmerald)"/>
+        <rect x="1122" y="795" width="80" height="20" rx="4" fill="#FFFFFF" stroke="#0D9488" stroke-width="1"/>
+        <text x="1162" y="809" font-family="'Segoe UI', Roboto, sans-serif" font-size="9.5" font-weight="700" fill="#0D9488" text-anchor="middle">User State</text>
+
+        <!-- DB -> AI Core -->
+        <path d="M 1700 740 L 1735 740" fill="none" stroke="#059669" stroke-width="2.5" marker-end="url(#mEmerald)"/>
+        <rect x="1665" y="715" width="105" height="20" rx="4" fill="#FFFFFF" stroke="#059669" stroke-width="1"/>
+        <text x="1717" y="729" font-family="'Segoe UI', Roboto, sans-serif" font-size="9.5" font-weight="700" fill="#059669" text-anchor="middle">Direct-Growth SQL</text>
+    </g>
+    
+    <g id="UnderfloorTransit">
+        <path d="M 2235 1420 L 2235 1435 L 875 1435 L 875 1420" fill="none" stroke="#059669" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#mEmerald)"/>
+        <rect x="1380" y="1423" width="330" height="24" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.2"/>
+        <text x="1545" y="1439" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700" fill="#065F46" text-anchor="middle">
+            Direct Token Streaming Pipe (SSE @ 105 tokens/s)
+        </text>
+    </g>
+    
+    <g id="BottomMetricsPanel">
+        <rect x="60" y="1450" width="2680" height="255" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadowMain)"/>
+        
+        <!-- Header Strip -->
+        <rect x="60" y="1450" width="2680" height="42" rx="16" fill="#F1F5F9"/>
+        <rect x="60" y="1472" width="2680" height="20" fill="#F1F5F9"/>
+        <text x="90" y="1476" font-family="'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="800" fill="#0F172A">
+            EMPIRICAL BENCHMARK PERFORMANCE &amp; FIDUCIARY GUARANTEES (Evaluated on 1,000 Real-World Domain Queries)
+        </text>
+        <text x="2700" y="1476" font-family="'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600" fill="#64748B" text-anchor="end">
+            Statistically Validated across 3 Random Seeds with 95% Wilson Confidence Intervals
+        </text>
+
+        <!-- 5 Cards -->
+        <!-- Card 1 -->
+        <g transform="translate(80, 1508)">
+            <rect x="0" y="0" width="500" height="175" rx="10" fill="#F8FAFC" stroke="#86EFAC" stroke-width="1.5"/>
+            <text x="25" y="35" font-family="'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="800" fill="#15803D">ARITHMETIC EXACTNESS</text>
+            <text x="25" y="85" font-family="'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="900" fill="#16A34A">98.8%</text>
+            <text x="185" y="85" font-family="'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700" fill="#15803D">[97.9%, 99.3% CI]</text>
+            
+            <line x1="25" y1="105" x2="475" y2="105" stroke="#E2E8F0" stroke-width="1"/>
+            <text x="25" y="128" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#334155">Closed-form CPU floating-point routines eliminate LLM drift</text>
+            <text x="25" y="148" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" fill="#64748B">Baselines: Qwen2.5 (21.4%) • Phi-3 (34.2%) • GPT-4o (79.4%)</text>
+        </g>
+
+        <!-- Card 2 -->
+        <g transform="translate(610, 1508)">
+            <rect x="0" y="0" width="500" height="175" rx="10" fill="#F8FAFC" stroke="#7DD3FC" stroke-width="1.5"/>
+            <text x="25" y="35" font-family="'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="800" fill="#0369A1">BUDGET CONSERVATION</text>
+            <text x="25" y="85" font-family="'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="900" fill="#0284C7">100.0%</text>
+            <text x="205" y="85" font-family="'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700" fill="#0369A1">[99.6%, 100% CI]</text>
+
+            <line x1="25" y1="105" x2="475" y2="105" stroke="#E2E8F0" stroke-width="1"/>
+            <text x="25" y="128" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#334155">Integer rounding &amp; residual anchoring: exact ∑ pⱼ = P</text>
+            <text x="25" y="148" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" fill="#64748B">0.0% Rupee leakage vs. 31.2% to 86.2% across baseline LLMs</text>
+        </g>
+
+        <!-- Card 3 -->
+        <g transform="translate(1140, 1508)">
+            <rect x="0" y="0" width="510" height="175" rx="10" fill="#F8FAFC" stroke="#FCD34D" stroke-width="1.5"/>
+            <text x="25" y="35" font-family="'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="800" fill="#B45309">FIDUCIARY SCHEME VERIFICATION</text>
+            <text x="25" y="85" font-family="'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="900" fill="#D97706">100.0%</text>
+            <text x="205" y="85" font-family="'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700" fill="#B45309">[99.6%, 100% CI]</text>
+
+            <line x1="25" y1="105" x2="485" y2="105" stroke="#E2E8F0" stroke-width="1"/>
+            <text x="25" y="128" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#334155">Zero defunct scheme citations • 100% Direct-Growth compliance</text>
+            <text x="25" y="148" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" fill="#64748B">Unconstrained LLMs cite defunct funds in 8.5% to 58.0% of cases</text>
+        </g>
+
+        <!-- Card 4 -->
+        <g transform="translate(1680, 1508)">
+            <rect x="0" y="0" width="500" height="175" rx="10" fill="#F8FAFC" stroke="#C4B5FD" stroke-width="1.5"/>
+            <text x="25" y="35" font-family="'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="800" fill="#6D28D9">END-TO-END LATENCY</text>
+            <text x="25" y="85" font-family="'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="900" fill="#7C3AED">949 ms</text>
+            <text x="205" y="85" font-family="'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700" fill="#6D28D9">Sub-Second (0.95 s)</text>
+
+            <line x1="25" y1="105" x2="475" y2="105" stroke="#E2E8F0" stroke-width="1"/>
+            <text x="25" y="128" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#334155">N1: 8.8ms • N2: 11.5ms • DB: 12.2ms • Math: 0.4ms • N3: 619ms</text>
+            <text x="25" y="148" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" fill="#64748B">4x faster than GPT-4o (3.65s–4.95s) with zero external network jitter</text>
+        </g>
+
+        <!-- Card 5 -->
+        <g transform="translate(2210, 1508)">
+            <rect x="0" y="0" width="510" height="175" rx="10" fill="#F8FAFC" stroke="#F472B6" stroke-width="1.5"/>
+            <text x="25" y="35" font-family="'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="800" fill="#BE185D">EDGE HARDWARE &amp; PRIVACY</text>
+            <text x="25" y="85" font-family="'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="900" fill="#DB2777">1.74 GB</text>
+            <text x="210" y="85" font-family="'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700" fill="#BE185D">NVIDIA GTX 1650 (75W)</text>
+
+            <line x1="25" y1="105" x2="485" y2="105" stroke="#E2E8F0" stroke-width="1"/>
+            <text x="25" y="128" font-family="'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#334155">Fits in 4 GB VRAM • Zero Cloud API Costs (₹0 vs ₹1.2L+/month)</text>
+            <text x="25" y="148" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" fill="#64748B">DPDP Act 2023 Local Isolation: Investor PAN never leaves device</text>
+        </g>
+    </g>
+    </svg>
