@@ -849,7 +849,7 @@ export default function HomeScreen() {
                   }}
                 >
                   <Text style={{ color: "#c084fc", fontSize: 12, fontWeight: "600" }}>
-                    "What is my ideal SIP for 15 years?"
+                    {'"What is my ideal SIP for 15 years?"'}
                   </Text>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 3 }}>
                     <Text style={{ color: "#fff", fontSize: 12, fontWeight: "700" }}>Consult AI</Text>

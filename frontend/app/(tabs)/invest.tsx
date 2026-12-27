@@ -28,6 +28,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AuthBackground, C, depthShadow } from "../(auth)/login";
 import { API_URL } from "../../utils/api";
+import { formatReturn, returnColor } from "../../utils/format";
 
 const GREEN = "#4ade80";
 
@@ -57,7 +58,7 @@ const PAYMENT_METHODS = [
 
 export default function InvestScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ schemeCode?: string }>();
+  const params = useLocalSearchParams<{ schemeCode?: string; amount?: string }>();
 
   const [selectedFund, setSelectedFund] = useState<Fund | null>(null);
   const [loadingInitialFund, setLoadingInitialFund] = useState(false);
@@ -102,6 +103,12 @@ export default function InvestScreen() {
     }
     loadFund();
   }, [params.schemeCode]);
+
+  // Seed the amount when another screen (e.g. the SIP calculator) passes one
+  useEffect(() => {
+    const seeded = Number(params.amount);
+    if (Number.isFinite(seeded) && seeded > 0) setAmountStr(String(Math.round(seeded)));
+  }, [params.amount]);
 
   // Search funds
   useEffect(() => {
@@ -337,8 +344,8 @@ export default function InvestScreen() {
                 {selectedFund.oneYearReturn != null && (
                   <View style={{ alignItems: "flex-end" }}>
                     <Text style={{ color: C.textFaint, fontSize: 11, marginBottom: 2 }}>1Y Return</Text>
-                    <Text style={{ color: GREEN, fontWeight: "700", fontSize: 14 }}>
-                      +{selectedFund.oneYearReturn}%
+                    <Text style={{ color: returnColor(selectedFund.oneYearReturn), fontWeight: "700", fontSize: 14 }}>
+                      {formatReturn(selectedFund.oneYearReturn)}
                     </Text>
                   </View>
                 )}
@@ -452,11 +459,11 @@ export default function InvestScreen() {
             </View>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
               <Text style={{ color: C.textFaint, fontSize: 11 }}>Applicable NAV</Text>
-              <Text style={{ color: "#fff", fontSize: 12, fontWeight: "600" }}>₹{navNum.toFixed(4)} (Today's NAV)</Text>
+              <Text style={{ color: "#fff", fontSize: 12, fontWeight: "600" }}>₹{navNum.toFixed(4)} {"(Today's NAV)"}</Text>
             </View>
             <View style={{ marginTop: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.05)" }}>
               <Text style={{ color: C.textFaint, fontSize: 10 }}>
-                Orders placed before 2:00 PM IST qualify for today's NAV execution. Zero transaction fee.
+                {"Orders placed before 2:00 PM IST qualify for today's NAV execution. Zero transaction fee."}
               </Text>
             </View>
           </LinearGradient>

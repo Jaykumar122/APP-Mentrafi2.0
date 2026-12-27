@@ -50,6 +50,7 @@ import { C, depthShadow, GlowBackdrop } from "../(auth)/login";
 import BottomNav from "./BottomNav";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_URL } from "../../utils/api";
+import { formatReturn, returnColor } from "../../utils/format";
 import { subscribeProfileUpdates } from "../../utils/profileEvents";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
@@ -324,15 +325,15 @@ function FundCard({ fund }: { fund: FundCardData }) {
       >
         <View>
           <Text style={{ color: C.textFaint, fontSize: 10, textTransform: "uppercase", letterSpacing: 0.5 }}>1Y Return</Text>
-          <Text style={{ color: GREEN, fontWeight: "700", fontSize: 13, marginTop: 1 }}>
-            +{fund.oneYearReturn}%
+          <Text style={{ color: returnColor(fund.oneYearReturn), fontWeight: "700", fontSize: 13, marginTop: 1 }}>
+            {formatReturn(fund.oneYearReturn)}
           </Text>
         </View>
 
         <View>
           <Text style={{ color: C.textFaint, fontSize: 10, textTransform: "uppercase", letterSpacing: 0.5 }}>5Y Return</Text>
-          <Text style={{ color: GREEN, fontWeight: "700", fontSize: 13, marginTop: 1 }}>
-            +{fund.fiveYearReturn}%
+          <Text style={{ color: returnColor(fund.fiveYearReturn), fontWeight: "700", fontSize: 13, marginTop: 1 }}>
+            {formatReturn(fund.fiveYearReturn)}
           </Text>
         </View>
 

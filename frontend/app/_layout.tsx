@@ -44,6 +44,9 @@ export default function RootLayout() {
     if (isLoggedIn) {
       // User is logged in → go to home
       router.replace("/(tabs)/home");
+    } else if (!hasSeenOnboarding) {
+      // First launch → show the onboarding carousel before the auth screen
+      router.replace("/onboarding");
     } else {
       // User is not logged in → go to auth
       router.replace("/(auth)" as any);
