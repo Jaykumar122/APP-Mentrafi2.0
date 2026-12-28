@@ -26,7 +26,7 @@ export interface Rotating3DLogoProps {
 export default function Rotating3DLogo({
   size = 110,
   style,
-  badgeLabel = "SEBI Registered Direct Schemes",
+  badgeLabel = "Indian Mutual Funds",
 }: Rotating3DLogoProps) {
   const height = Math.round(size * 0.85);
 

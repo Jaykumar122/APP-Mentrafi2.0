@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
-import { ArrowRight, ArrowUpRight, ShieldCheck, Sparkles, TrendingUp } from "lucide-react-native";
+import { ArrowRight, ArrowUpRight, } from "lucide-react-native";
 import React, { useRef, useState } from "react";
 import {
   Dimensions,
@@ -41,21 +41,21 @@ const SLIDES = [
     tag: "🇮🇳 Indian Direct Mutual Funds",
     headline: "Take Control of\nYour Wealth",
     sub: "Direct mutual funds, intelligent compounding, and automated execution in one place.",
-    pills: ["SEBI Registered", "Direct-Growth", "Zero Commission"],
+    pills: ["AMFI NAV Data", "Direct Plans", "Zero Commission"],
   },
   {
     id: "2",
-    tag: "⚡ 100% Capital Conservation",
+    tag: "⚡ Lower Costs",
     headline: "Zero Intermediaries,\nMax Compounding",
     sub: "Bypass trailing distributor fees. Save up to 1.5% every year compounded straight into your portfolio.",
-    pills: ["14,360+ Schemes", "₹0 Brokerage", "+26.2% 1Y Return"],
+    pills: ["14,360+ Schemes", "₹0 Brokerage"],
   },
   {
     id: "3",
     tag: "🧠 Neuro-Symbolic AI Core",
-    headline: "Invest with\nMathematical Certainty",
-    sub: "Sub-second portfolio recommendations with 99.5% closed-form compounding algebra fidelity.",
-    pills: ["99.5% Accuracy", "<0.95s Latency", "Fiduciary Guard"],
+    headline: "Invest with\nClear Numbers",
+    sub: "Portfolio suggestions with compounding projections worked out by formula.",
+    pills: ["SIP Calculator", "Goal Planning", "Estimates, Not Promises"],
   },
 ];
 

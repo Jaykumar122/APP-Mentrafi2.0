@@ -3,8 +3,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import {
   ArrowUpRight,
   Building2,
-  Calendar,
-  ChevronRight,
   Home,
   Info,
   PieChart,

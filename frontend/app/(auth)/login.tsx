@@ -852,11 +852,11 @@ export function AuthScreen({ initialMode = "login" }: { initialMode?: AuthTab })
                   </TouchableOpacity>
                 </Animated.View>
 
-                {/* Fiduciary / SEBI Disclaimer */}
+                {/* Risk disclaimer */}
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", marginTop: 20, gap: 5 }}>
                   <ShieldCheck size={13} color={C.emerald} />
                   <Text style={{ color: C.textFaint, fontSize: 10.5, fontWeight: "500" }}>
-                    SEBI Reg. Direct Schemes • 256-Bit Bank Encryption
+                    Mutual fund investments are subject to market risks
                   </Text>
                 </View>
               </Animated.View>

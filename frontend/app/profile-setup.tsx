@@ -9,7 +9,6 @@ import {
   Calendar,
   Check,
   CheckCircle2,
-  ChevronRight,
   GraduationCap,
   Home,
   Laptop,
@@ -18,13 +17,11 @@ import {
   Shield,
   Sparkles,
   Target as TargetIcon,
-  User,
   Wallet,
 } from "lucide-react-native";
 import React, { useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Dimensions,
   Image,
   KeyboardAvoidingView,
@@ -36,7 +33,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import Animated, { FadeIn, FadeInDown, LinearTransition } from "react-native-reanimated";
+import Animated, { FadeInDown, } from "react-native-reanimated";
 import { API_URL } from "../utils/api";
 import { notifyProfileUpdated } from "../utils/profileEvents";
 import {
@@ -439,7 +436,7 @@ export default function ProfileSetup() {
                 </Text>
               </View>
 
-              {/* SEBI KYC Pill */}
+              {/* Profile pill */}
               <View
                 style={{
                   position: "absolute",
@@ -454,7 +451,7 @@ export default function ProfileSetup() {
                 }}
               >
                 <Text style={{ color: "#34d399", fontSize: 10.5, fontWeight: "700", letterSpacing: 0.3 }}>
-                  🇮🇳 SEBI KYC VERIFIED
+                  🇮🇳 PROFILE SETUP
                 </Text>
               </View>
             </View>
@@ -649,7 +646,7 @@ export default function ProfileSetup() {
                       <Text style={{ fontWeight: "800", color: "#fff" }}>
                         {dobInfo.age} years old
                       </Text>{" "}
-                      • SEBI KYC Eligible (18+)
+                      • Age eligible (18+)
                     </Text>
                   </Animated.View>
                 )}
@@ -1046,7 +1043,7 @@ export default function ProfileSetup() {
               >
                 <Shield size={12} color={C.emerald} />
                 <Text style={{ color: C.textFaint, fontSize: 10.5, fontWeight: "500" }}>
-                  SEBI Registered • 256-Bit Bank Level Encryption
+                  Mutual fund investments are subject to market risks
                 </Text>
               </View>
             </View>

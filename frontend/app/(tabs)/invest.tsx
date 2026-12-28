@@ -7,15 +7,13 @@ import {
   ChevronRight,
   CreditCard,
   History,
-  PieChart,
   Search,
   ShieldCheck,
   Smartphone,
-  TrendingUp,
   X,
   Zap,
 } from "lucide-react-native";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Modal,
@@ -46,13 +44,13 @@ type Fund = {
 const AMOUNT_PRESETS = [1000, 2500, 5000, 10000, 25000, 50000];
 
 const PAYMENT_METHODS = [
-  { id: "UPI_GPAY", name: "Google Pay", type: "UPI", icon: Smartphone, tag: "Instant Allotment" },
-  { id: "UPI_PHONEPE", name: "PhonePe", type: "UPI", icon: Smartphone, tag: "Fast UPI" },
-  { id: "UPI_PAYTM", name: "Paytm UPI", type: "UPI", icon: Smartphone, tag: "Instant" },
-  { id: "UPI_CUSTOM", name: "Other UPI ID / VPA", type: "UPI_MANUAL", icon: Zap, tag: "Any UPI App" },
-  { id: "NET_BANKING_HDFC", name: "HDFC NetBanking", type: "NET_BANKING", icon: CreditCard, tag: "Preferred" },
-  { id: "NET_BANKING_SBI", name: "SBI NetBanking", type: "NET_BANKING", icon: CreditCard, tag: "Supported" },
-  { id: "NET_BANKING_ICICI", name: "ICICI NetBanking", type: "NET_BANKING", icon: CreditCard, tag: "Supported" },
+  { id: "UPI_GPAY", name: "Google Pay", type: "UPI", icon: Smartphone, tag: "Not charged" },
+  { id: "UPI_PHONEPE", name: "PhonePe", type: "UPI", icon: Smartphone, tag: "Not charged" },
+  { id: "UPI_PAYTM", name: "Paytm UPI", type: "UPI", icon: Smartphone, tag: "Not charged" },
+  { id: "UPI_CUSTOM", name: "Other UPI ID / VPA", type: "UPI_MANUAL", icon: Zap, tag: "Not charged" },
+  { id: "NET_BANKING_HDFC", name: "HDFC NetBanking", type: "NET_BANKING", icon: CreditCard, tag: "Not charged" },
+  { id: "NET_BANKING_SBI", name: "SBI NetBanking", type: "NET_BANKING", icon: CreditCard, tag: "Not charged" },
+  { id: "NET_BANKING_ICICI", name: "ICICI NetBanking", type: "NET_BANKING", icon: CreditCard, tag: "Not charged" },
   { id: "DEBIT_CARD", name: "Debit Card / RuPay", type: "CARD", icon: CreditCard, tag: "Visa/MC/RuPay" },
 ];
 
@@ -472,6 +470,9 @@ export default function InvestScreen() {
           <Text style={{ color: C.pink, fontSize: 11, fontWeight: "700", letterSpacing: 1.2, marginBottom: 12 }}>
             PAYMENT METHOD
           </Text>
+          <Text style={{ color: C.textMuted, fontSize: 12, marginBottom: 12 }}>
+            Payments are not available yet. Units are recorded without any payment.
+          </Text>
 
           <View style={{ gap: 10, marginBottom: 28 }}>
             {PAYMENT_METHODS.map((method) => {
@@ -583,7 +584,7 @@ export default function InvestScreen() {
             >
               <ShieldCheck size={20} color="#fff" />
               <Text style={{ color: "#fff", fontSize: 16, fontWeight: "700" }}>
-                Pay ₹{amountNum.toLocaleString("en-IN")} & Invest
+                Record ₹{amountNum.toLocaleString("en-IN")} Investment
               </Text>
             </LinearGradient>
           </TouchableOpacity>
@@ -711,13 +712,13 @@ export default function InvestScreen() {
                 <ActivityIndicator size="large" color={C.pink} style={{ marginBottom: 20 }} />
                 <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700", marginBottom: 8 }}>
                   {processStep === "connecting"
-                    ? "Connecting to Payment Gateway..."
+                    ? "Preparing your order..."
                     : processStep === "authorizing"
-                    ? "Authorizing with Bank..."
+                    ? "Checking details..."
                     : "Confirming Unit Allotment..."}
                 </Text>
                 <Text style={{ color: C.textMuted, fontSize: 12, textAlign: "center", marginBottom: 20 }}>
-                  Securing 256-bit encrypted connection with NPCI & Exchange
+                  No money is collected. Units are only recorded in this app.
                 </Text>
                 <View
                   style={{
@@ -769,7 +770,7 @@ export default function InvestScreen() {
                 </View>
 
                 <Text style={{ color: "#fff", fontSize: 20, fontWeight: "700", marginBottom: 4 }}>
-                  Investment Successful!
+                  Investment Recorded
                 </Text>
                 <Text style={{ color: C.textMuted, fontSize: 13, textAlign: "center", marginBottom: 20 }}>
                   ₹{successData.amount.toLocaleString("en-IN")} allocated to {successData.fundName}
@@ -801,7 +802,7 @@ export default function InvestScreen() {
                     <Text style={{ color: C.textMuted, fontSize: 12 }}>TXN-{successData.transaction?.id || Date.now()}</Text>
                   </View>
                   <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                    <Text style={{ color: C.textFaint, fontSize: 12 }}>Payment Method</Text>
+                    <Text style={{ color: C.textFaint, fontSize: 12 }}>Payment (not taken)</Text>
                     <Text style={{ color: GREEN, fontWeight: "600", fontSize: 12 }}>{selectedMethod}</Text>
                   </View>
                 </View>

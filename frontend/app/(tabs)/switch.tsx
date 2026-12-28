@@ -5,13 +5,11 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowLeftRight,
-  ArrowRight,
   CheckCircle2,
   ChevronRight,
   History,
   Layers,
   Search,
-  Sparkles,
   X,
 } from "lucide-react-native";
 import React, { useEffect, useState } from "react";

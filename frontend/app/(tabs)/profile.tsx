@@ -9,18 +9,12 @@ import {
   ArrowLeftRight,
   ArrowRight,
   ArrowUpCircle,
-  ArrowUpRight,
   Award,
-  Bell,
   Briefcase,
   Building2,
   Calendar,
   Camera as CameraIcon,
-  Check,
-  CheckCircle2,
   ChevronRight,
-  CreditCard,
-  Download,
   FileText,
   GraduationCap,
   HelpCircle,
@@ -28,7 +22,6 @@ import {
   Home,
   Image as ImageIcon,
   Laptop,
-  Lock,
   LogOut,
   Palmtree,
   Pencil,
@@ -36,12 +29,10 @@ import {
   PieChart,
   RefreshCw,
   Search,
-  Settings,
   Shield,
   ShieldCheck,
   Sparkles,
   Target as TargetIcon,
-  TrendingUp,
   User,
   Wallet,
   X,
@@ -69,7 +60,6 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import * as ImageManipulator from "expo-image-manipulator";
-import Svg, { Defs, LinearGradient as SvgGrad, Path, Stop } from "react-native-svg";
 import { API_URL } from "../../utils/api";
 import { showAlert } from "../../utils/alert";
 import { AuthBackground, C, depthShadow } from "../(auth)/login";
@@ -920,7 +910,7 @@ export default function ProfileScreen() {
                 ...depthShadow("lg"),
               }}
             >
-              {/* Top Fiduciary & SEBI Pill */}
+              {/* Top pill */}
               <View
                 style={{
                   flexDirection: "row",
@@ -944,7 +934,7 @@ export default function ProfileScreen() {
                 >
                   <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: GREEN }} />
                   <Text style={{ color: "#34d399", fontSize: 10.5, fontWeight: "700", letterSpacing: 0.4 }}>
-                    🇮🇳 SEBI REG. DIRECT INVESTOR
+                    🇮🇳 DIRECT PLAN INVESTOR
                   </Text>
                 </View>
 
@@ -1637,10 +1627,10 @@ export default function ProfileScreen() {
                   {
                     icon: Wallet,
                     title: "Bank Mandate & AutoPay",
-                    subtitle: "Auto-debit active for direct SIPs",
-                    badge: "Active",
-                    color: GREEN,
-                    onPress: () => router.push("/(tabs)/invest" as any),
+                    subtitle: "Not available yet",
+                    badge: "Soon",
+                    color: CYAN,
+                    onPress: () => showAlert("AutoPay", "Bank mandates and auto-debit are not available yet. SIP units are recorded without payment."),
                   },
                   {
                     icon: FileText,
@@ -1652,11 +1642,11 @@ export default function ProfileScreen() {
                   },
                   {
                     icon: ShieldCheck,
-                    title: "256-Bit Bank Encryption",
-                    subtitle: "SEBI Registered Direct Mutual Funds",
+                    title: "Account Security",
+                    subtitle: "Password-protected sign-in",
                     badge: "Protected",
                     color: VIOLET,
-                    onPress: () => showAlert("Security Certified", "Your account is secured with 256-bit TLS bank encryption and SEBI direct execution protocols."),
+                    onPress: () => showAlert("Account Security", "Your password is stored hashed. This app has not been security certified."),
                   },
                   {
                     icon: HelpCircle,
@@ -1729,7 +1719,7 @@ export default function ProfileScreen() {
           </View>
 
           {/* ─────────────────────────────────────────────────────────── */}
-          {/* 5. LOGOUT BUTTON & SEBI DISCLAIMER */}
+          {/* 5. LOGOUT BUTTON & DISCLAIMER */}
           {/* ─────────────────────────────────────────────────────────── */}
           <View style={{ paddingHorizontal: 16, marginTop: 4 }}>
             <TouchableOpacity
@@ -1765,7 +1755,7 @@ export default function ProfileScreen() {
             >
               <ShieldCheck size={13} color={GREEN} />
               <Text style={{ color: C.textFaint, fontSize: 11, fontWeight: "500" }}>
-                SEBI Registered Direct Mutual Fund Platform • 256-Bit Encryption
+                Mutual fund investments are subject to market risks
               </Text>
             </View>
           </View>

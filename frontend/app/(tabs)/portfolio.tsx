@@ -376,7 +376,7 @@ export default function PortfolioScreen() {
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 1 }}>
               <View style={{ width: 5, height: 5, borderRadius: 2.5, backgroundColor: GREEN }} />
               <Text style={{ color: C.textFaint, fontSize: 10.5, fontWeight: "500" }}>
-                SEBI Direct Verified
+                AMFI NAV Data
               </Text>
             </View>
           </View>

@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 import Animated, { FadeIn, LinearTransition } from "react-native-reanimated";
-import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgGrad, Path, RadialGradient, Stop } from "react-native-svg";
+import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgGrad, Path, Stop } from "react-native-svg";
 import {
   AuthBackground,
   C,
@@ -208,7 +208,7 @@ export default function ForgotPasswordScreen() {
                     lineHeight: 15,
                   }}
                 >
-                  SEBI Reg. No. MF/021/05 · Investments subject to market risks. Please read all
+                  Investments subject to market risks. Please read all
                   scheme documents carefully.
                 </Text>
               </View>

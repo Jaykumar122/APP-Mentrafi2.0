@@ -5,15 +5,10 @@ import {
   AlertCircle,
   ArrowDownCircle,
   ArrowLeft,
-  Banknote,
   Building2,
   CheckCircle2,
   History,
-  Info,
   Layers,
-  PieChart,
-  ShieldCheck,
-  TrendingDown,
 } from "lucide-react-native";
 import React, { useEffect, useState } from "react";
 import {
@@ -56,7 +51,7 @@ export default function RedeemScreen() {
   const [unitsStr, setUnitsStr] = useState("");
   const [activePercent, setActivePercent] = useState<number | null>(null);
 
-  const [bankAccount, setBankAccount] = useState("HDFC Bank •••• 4821 (Primary)");
+  const [bankAccount, setBankAccount] = useState("Payouts not available yet");
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [redeeming, setRedeeming] = useState(false);
   const [successData, setSuccessData] = useState<any | null>(null);
@@ -471,7 +466,7 @@ export default function RedeemScreen() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: "#fff", fontWeight: "600", fontSize: 14 }}>{bankAccount}</Text>
-                  <Text style={{ color: C.textFaint, fontSize: 11 }}>Direct NEFT/RTGS credit to linked account</Text>
+                  <Text style={{ color: C.textFaint, fontSize: 11 }}>Redemption is recorded only; no money is paid out</Text>
                 </View>
               </View>
 
@@ -544,7 +539,7 @@ export default function RedeemScreen() {
                 <Text style={{ color: GREEN, fontWeight: "700" }}>
                   ₹{estimatedPayout.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                 </Text>{" "}
-                will be credited to your linked bank account.
+                will be recorded. No money is paid out.
               </Text>
 
               <View style={{ flexDirection: "row", gap: 12 }}>
@@ -644,7 +639,7 @@ export default function RedeemScreen() {
                   Redemption Placed!
                 </Text>
                 <Text style={{ color: C.textMuted, fontSize: 13, textAlign: "center", marginBottom: 20 }}>
-                  ₹{successData.payoutAmount.toLocaleString("en-IN", { minimumFractionDigits: 2 })} will be credited to your bank.
+                  ₹{successData.payoutAmount.toLocaleString("en-IN", { minimumFractionDigits: 2 })} recorded. No money is paid out.
                 </Text>
 
                 <View

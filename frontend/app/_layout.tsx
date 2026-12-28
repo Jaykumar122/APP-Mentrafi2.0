@@ -1,10 +1,16 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Stack, useRouter } from "expo-router";
+import { Stack, usePathname, useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ThemeProvider } from "../context/ThemeContext";
 import "../global.css";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+
+// Screens a web reload (or deep link) may stay on when signed in.
+const SIGNED_IN_PATHS = [
+  "/home", "/explore", "/portfolio", "/ai-advisor", "/profile", "/sip-dashboard",
+  "/sip-calculator", "/invest", "/redeem", "/switch", "/transactions",
+];
 
 // Prevent splash screen from auto-hiding until initial auth & routing checks resolve
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -14,6 +20,8 @@ export default function RootLayout() {
   const [hasSeenOnboarding, setHasSeenOnboarding] = useState<boolean | null>(null);
   const [pendingProfileSetup, setPendingProfileSetup] = useState<boolean | null>(null);
   const router = useRouter();
+  // The path the app was opened on; later navigation must not re-run the redirect.
+  const openedOn = useRef(usePathname());
 
   useEffect(() => {
     // Check auth, onboarding and pending profile setup flags
@@ -41,6 +49,8 @@ export default function RootLayout() {
       return;
     }
 
+    if (isLoggedIn && SIGNED_IN_PATHS.includes(openedOn.current)) return;
+
     if (isLoggedIn) {
       // User is logged in → go to home
       router.replace("/(tabs)/home");
@@ -49,7 +59,7 @@ export default function RootLayout() {
       router.replace("/onboarding");
     } else {
       // User is not logged in → go to auth
-      router.replace("/(auth)" as any);
+      router.replace("/(auth)/login" as any);
     }
   }, [isLoggedIn, hasSeenOnboarding, pendingProfileSetup, router]);
 

@@ -15,7 +15,7 @@
 
 **MentraFi** is a state-of-the-art, full-stack wealth advisory and direct mutual fund investment ecosystem built specifically for the Indian financial market. It couples a luxury **React Native (Expo SDK 54)** mobile client in Obsidian & Aurora styling, an enterprise **Node.js + Express + TypeScript** transactional API gateway, and **MentraFiAI** — a proprietary **Tri-Network Neuro-Symbolic Small Language Model (SLM)** running natively on PyTorch and CUDA.
 
-Unlike generic foundation models that hallucinate tax rules and suffer from compounding arithmetic drift, MentraFi operates with **100% deterministic mathematical accuracy**, zero distributor commission bias (SEBI Direct-Growth invariant), and real-time dual synchronization with both the official **AMFI Portal (`amfiindia.com`)** and high-frequency time-series from **`mfapi.in`**.
+Unlike generic foundation models that hallucinate tax rules and suffer from compounding arithmetic drift, MentraFi operates with **formula-based financial calculations**, zero distributor commission bias (Direct-Growth schemes preferred), and real-time dual synchronization with both the official **AMFI Portal (`amfiindia.com`)** and high-frequency time-series from **`mfapi.in`**.
 
 ---
 
@@ -27,7 +27,7 @@ Unlike generic foundation models that hallucinate tax rules and suffer from comp
 
 ## 🔄 How MentraFi Works (End-to-End)
 
-MentraFi operates as an integrated four-tier pipeline where user intent is converted into mathematically verified, SEBI-compliant financial actions:
+MentraFi operates as an integrated four-tier pipeline where user intent is converted into formula-checked financial actions:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
@@ -88,7 +88,7 @@ MentraFi operates as an integrated four-tier pipeline where user intent is conve
     <td align="center" width="33.3%">
       <img src="docs/screenshots/01_onboarding_welcome.png" width="100%" alt="Direct Mutual Funds" /><br />
       <b>Direct Mutual Funds</b><br />
-      <sub>SEBI Direct-Growth Invariant</sub>
+      <sub>Direct-Growth Preferred</sub>
     </td>
     <td align="center" width="33.3%">
       <img src="docs/screenshots/02_onboarding_compounding.png" width="100%" alt="Zero Intermediaries" /><br />
@@ -98,7 +98,7 @@ MentraFi operates as an integrated four-tier pipeline where user intent is conve
     <td align="center" width="33.3%">
       <img src="docs/screenshots/03_onboarding_ai_core.png" width="100%" alt="Neuro-Symbolic AI" /><br />
       <b>Neuro-Symbolic AI Core</b><br />
-      <sub>99.5% Compounding Math Fidelity</sub>
+      <sub>Formula-Based Compounding</sub>
     </td>
   </tr>
 </table>
@@ -211,7 +211,7 @@ A central foundation of MentraFi is its **dual-source data pipeline** combining 
 │                           MentraFi Mobile Client & AI Core                              │
 │   • Live Interactive SVG Performance Charts (1M, 3M, 6M, 1Y, 3Y, 5Y, Inception)         │
 │   • True-to-Date Rolling CAGR Engine with Young-Fund Outlier Shield                     │
-│   • Instant In-App Search across all SEBI-Registered Direct-Growth Mutual Funds         │
+│   • Instant In-App Search across active mutual fund schemes from AMFI data             │
 └─────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 

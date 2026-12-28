@@ -6,13 +6,8 @@ import {
   ArrowLeft,
   ArrowLeftRight,
   ArrowUpCircle,
-  Calendar,
-  CreditCard,
-  History,
   Layers,
-  PlusCircle,
   RefreshCw,
-  Search,
 } from "lucide-react-native";
 import React, { useEffect, useState } from "react";
 import {

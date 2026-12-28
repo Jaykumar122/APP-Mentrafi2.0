@@ -2,13 +2,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter, useFocusEffect } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import {
-  ArrowDownRight,
   ArrowUpRight,
   Bell,
   Building2,
   Calculator,
   ChevronRight,
-  CreditCard,
   Eye,
   EyeOff,
   History,
@@ -18,13 +16,11 @@ import {
   PlusCircle,
   RefreshCw,
   Search,
-  ShieldCheck,
   Sparkles,
   Star,
   TrendingDown,
   TrendingUp,
   User,
-  Wallet,
   Zap,
 } from "lucide-react-native";
 import React, { useCallback, useEffect, useState } from "react";
@@ -38,7 +34,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgGrad, Path, Stop } from "react-native-svg";
+import Svg, { Circle, Defs, LinearGradient as SvgGrad, Path, Stop } from "react-native-svg";
 import { API_URL } from "../../utils/api";
 import { subscribeProfileUpdates } from "../../utils/profileEvents";
 import BottomNav from "./BottomNav";
@@ -834,7 +830,7 @@ export default function HomeScreen() {
                     }}
                   >
                     <Zap size={10} color="#c084fc" />
-                    <Text style={{ color: "#c084fc", fontSize: 10, fontWeight: "700" }}>SEBI COMPLIANT</Text>
+                    <Text style={{ color: "#c084fc", fontSize: 10, fontWeight: "700" }}>AMFI DATA</Text>
                   </View>
                 </View>
 

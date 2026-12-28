@@ -37,16 +37,7 @@ import {
 } from "lucide-react-native";
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
-import Svg, {
-  Defs,
-  RadialGradient,
-  Ellipse,
-  Stop,
-  Path,
-  Circle as SvgCircle,
-  LinearGradient as SvgGrad,
-} from "react-native-svg";
-import { C, depthShadow, GlowBackdrop } from "../(auth)/login";
+import { C, depthShadow, } from "../(auth)/login";
 import BottomNav from "./BottomNav";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_URL } from "../../utils/api";
@@ -99,7 +90,7 @@ const PRESET_RESPONSES: Record<string, { text: string; funds?: FundCardData[]; h
   sip: {
     text: `Here is a personalized Direct-Growth asset allocation crafted for your profile:\n\n• **Flexi Cap (50% — ₹5,000/mo):** Consistent multi-cap wealth builder with downside protection.\n• **Large Cap (30% — ₹3,000/mo):** Core stability backed by India's top 100 bluechip companies.\n• **Mid Cap (20% — ₹2,000/mo):** High alpha engine for long-term outperformance.\n\n💰 **Deterministic SIP Compounding:**\n• Total Invested over 15 Years: **₹18.00 Lakh**\n• Estimated Maturity Value (@ ~14% CAGR): **₹1.11 Crore**`,
     highlights: [
-      "100% Direct-Growth schemes to save 0.8% - 1.5% yearly commission.",
+      "Direct plans save 0.8% - 1.5% yearly commission.",
       "Strict zero-math-drift allocation constraint applied.",
       "LTCG above ₹1.25 Lakh taxed at 12.5% under current 2026 tax norms.",
     ],
@@ -172,7 +163,7 @@ const PRESET_RESPONSES: Record<string, { text: string; funds?: FundCardData[]; h
     ],
   },
   direct: {
-    text: `The core distinction between **Direct** and **Regular** mutual funds lies in distributor commissions:\n\n• **Direct Plans:** You invest directly with the AMC. There are **zero broker commissions**, resulting in a significantly lower Expense Ratio (often 0.5% – 1.5% lower per year).\n• **Regular Plans:** You invest via an intermediary/broker who receives ongoing trail commissions deducted directly from your fund's NAV every day.\n\nOver a 15–20 year investment horizon, that 1% difference in expense ratio can save you **15% to 20% of your total wealth** due to compounding! MentraFi strictly recommends Direct-Growth schemes.`,
+    text: `The core distinction between **Direct** and **Regular** mutual funds lies in distributor commissions:\n\n• **Direct Plans:** You invest directly with the AMC. There are **zero broker commissions**, resulting in a significantly lower Expense Ratio (often 0.5% – 1.5% lower per year).\n• **Regular Plans:** You invest via an intermediary/broker who receives ongoing trail commissions deducted directly from your fund's NAV every day.\n\nOver a 15–20 year investment horizon, that 1% difference in expense ratio can save you **15% to 20% of your total wealth** due to compounding! MentraFi prefers Direct-Growth schemes.`,
     highlights: [
       "Zero distributor trail commission deducted from your daily NAV.",
       "Identical portfolio holdings, but Direct consistently generates higher returns.",
@@ -188,9 +179,9 @@ const PRESET_RESPONSES: Record<string, { text: string; funds?: FundCardData[]; h
     ],
   },
   default: {
-    text: `I have analyzed your query through our SEBI-aligned wealth advisory framework. \n\nWhen investing in Indian mutual funds, prioritizing **Direct-Growth schemes** with a minimum 5-year horizon ensures maximum compound growth and tax efficiency under the current 2026 capital gains norms.\n\nWould you like a tailored SIP allocation, an ELSS tax comparison, or fund performance metrics?`,
+    text: `I have analyzed your query through our mutual fund knowledge base. \n\nWhen investing in Indian mutual funds, prioritizing **Direct-Growth schemes** with a minimum 5-year horizon ensures maximum compound growth and tax efficiency under the current 2026 capital gains norms.\n\nWould you like a tailored SIP allocation, an ELSS tax comparison, or fund performance metrics?`,
     highlights: [
-      "Grounded across 37,768 SEBI registered mutual fund schemes.",
+      "Uses AMFI mutual fund scheme data.",
       "Current 2026 taxation engine applied (12.5% LTCG above ₹1.25 Lakh).",
       "Instant portfolio risk profiling and compounding projections.",
     ],
@@ -240,19 +231,19 @@ function AIAvatarHero() {
         MentraFi Neuro-Symbolic AI
       </Text>
       <Text style={{ color: C.textMuted, fontSize: 12, textAlign: "center", marginTop: 4, lineHeight: 18 }}>
-        Tri-network intelligence grounded across 37,882 SEBI mutual fund schemes with zero mathematical drift.
+        Tri-network intelligence grounded across 37,882 AMFI mutual fund schemes, with formula-based calculations.
       </Text>
 
       {/* 3 feature badges */}
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 12, flexWrap: "wrap", justifyContent: "center" }}>
         <View style={{ backgroundColor: "rgba(16, 185, 129, 0.15)", paddingHorizontal: 9, paddingVertical: 4, borderRadius: 12, borderWidth: 1, borderColor: "rgba(16, 185, 129, 0.3)" }}>
-          <Text style={{ color: "#34d399", fontSize: 10, fontWeight: "700" }}>🛡️ SEBI Grounded</Text>
+          <Text style={{ color: "#34d399", fontSize: 10, fontWeight: "700" }}>🛡️ AMFI Data</Text>
         </View>
         <View style={{ backgroundColor: "rgba(6, 182, 212, 0.15)", paddingHorizontal: 9, paddingVertical: 4, borderRadius: 12, borderWidth: 1, borderColor: "rgba(6, 182, 212, 0.3)" }}>
-          <Text style={{ color: "#38bdf8", fontSize: 10, fontWeight: "700" }}>⚡ Zero Math Drift</Text>
+          <Text style={{ color: "#38bdf8", fontSize: 10, fontWeight: "700" }}>⚡ Formula Math</Text>
         </View>
         <View style={{ backgroundColor: "rgba(139, 92, 246, 0.15)", paddingHorizontal: 9, paddingVertical: 4, borderRadius: 12, borderWidth: 1, borderColor: "rgba(139, 92, 246, 0.3)" }}>
-          <Text style={{ color: "#a78bfa", fontSize: 10, fontWeight: "700" }}>💎 100% Direct-Growth</Text>
+          <Text style={{ color: "#a78bfa", fontSize: 10, fontWeight: "700" }}>💎 Direct Plans First</Text>
         </View>
       </View>
     </View>
@@ -865,7 +856,7 @@ useEffect(() => {
             <View style={{ flexDirection: "row", alignItems: "center", gap: 5, marginTop: 2 }}>
               <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: engineOnline ? GREEN : "#f87171" }} />
               <Text style={{ color: engineOnline ? "#34d399" : "#f87171", fontSize: 10.5, fontWeight: "600" }}>
-                {engineOnline === null ? "Checking engine..." : engineOnline ? "Neural Engine Online (SEBI Reg.)" : "Neural Engine Offline"}
+                {engineOnline === null ? "Checking engine..." : engineOnline ? "Neural Engine Online" : "Neural Engine Offline"}
               </Text>
             </View>
           </View>
@@ -1282,7 +1273,7 @@ useEffect(() => {
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, marginTop: 7 }}>
               <ShieldCheck size={11} color={C.textFaint} />
               <Text style={{ color: C.textFaint, fontSize: 10, textAlign: "center" }}>
-                SEBI Grounded • Zero Math Drift • 100% Direct-Growth
+                AMFI Data • Estimates, not guarantees • Not a SEBI-registered adviser
               </Text>
             </View>
           </View>
