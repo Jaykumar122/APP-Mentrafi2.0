@@ -56,7 +56,7 @@ const PAYMENT_METHODS = [
 
 export default function InvestScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ schemeCode?: string; amount?: string }>();
+  const params = useLocalSearchParams<{ schemeCode?: string; amount?: string; at?: string }>();
 
   const [selectedFund, setSelectedFund] = useState<Fund | null>(null);
   const [loadingInitialFund, setLoadingInitialFund] = useState(false);
@@ -104,13 +104,13 @@ export default function InvestScreen() {
       }
     }
     loadFund();
-  }, [params.schemeCode]);
+  }, [params.schemeCode, params.at]);
 
   // Seed the amount when another screen (e.g. the SIP calculator) passes one
   useEffect(() => {
     const seeded = Number(params.amount);
     if (Number.isFinite(seeded) && seeded > 0) setAmountStr(String(Math.round(seeded)));
-  }, [params.amount]);
+  }, [params.amount, params.at]);
 
   // Search funds
   useEffect(() => {

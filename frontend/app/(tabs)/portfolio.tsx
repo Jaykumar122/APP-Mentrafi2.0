@@ -1532,7 +1532,7 @@ export default function PortfolioScreen() {
                       setShowDetailModal(false);
                       router.push({
                         pathname: "/(tabs)/invest",
-                        params: { schemeCode: String(selectedHolding.schemeCode) },
+                        params: { schemeCode: String(selectedHolding.schemeCode), at: String(Date.now()) },
                       } as any);
                     }}
                     activeOpacity={0.85}

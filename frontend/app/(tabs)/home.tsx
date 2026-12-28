@@ -891,7 +891,7 @@ export default function HomeScreen() {
                     if (fund.schemeCode) {
                       router.push({
                         pathname: "/(tabs)/invest",
-                        params: { schemeCode: String(fund.schemeCode) },
+                        params: { schemeCode: String(fund.schemeCode), at: String(Date.now()) },
                       });
                     } else {
                       router.push("/(tabs)/explore" as any);

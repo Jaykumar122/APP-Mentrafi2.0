@@ -1082,7 +1082,7 @@ export default function ExploreScreen() {
     setSelectedFund(null);
     router.push({
       pathname: "/(tabs)/invest",
-      params: { schemeCode: String(fund.schemeCode || fund.id) },
+      params: { schemeCode: String(fund.schemeCode || fund.id), at: String(Date.now()) },
     });
   };
 

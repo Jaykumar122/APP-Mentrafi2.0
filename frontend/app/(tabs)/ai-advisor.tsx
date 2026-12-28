@@ -343,6 +343,7 @@ function FundCard({ fund }: { fund: FundCardData }) {
               params: {
                 schemeCode: String(fund.schemeCode ?? fund.id),
                 amount: fund.monthlyAmount ? String(fund.monthlyAmount) : "",
+                at: String(Date.now()),
               },
             })
           }
