@@ -3,10 +3,13 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   ArrowLeft,
+  Check,
   CheckCircle2,
   ChevronRight,
   CreditCard,
   History,
+  Info,
+  Landmark,
   Search,
   ShieldCheck,
   Smartphone,
@@ -29,6 +32,7 @@ import { API_URL } from "../../utils/api";
 import { formatReturn, returnColor } from "../../utils/format";
 
 const GREEN = "#4ade80";
+const AMBER = "#fbbf24";
 
 type Fund = {
   id: number;
@@ -41,18 +45,32 @@ type Fund = {
   rating?: number | string;
 };
 
+type PaymentMethodItem = {
+  id: string;
+  name: string;
+  shortName: string;
+  type: "UPI" | "UPI_MANUAL" | "NET_BANKING" | "CARD";
+  icon: typeof Smartphone;
+  subtitle: string;
+  accent: string;
+};
+
 const AMOUNT_PRESETS = [1000, 2500, 5000, 10000, 25000, 50000];
 
-const PAYMENT_METHODS = [
-  { id: "UPI_GPAY", name: "Google Pay", type: "UPI", icon: Smartphone, tag: "Not charged" },
-  { id: "UPI_PHONEPE", name: "PhonePe", type: "UPI", icon: Smartphone, tag: "Not charged" },
-  { id: "UPI_PAYTM", name: "Paytm UPI", type: "UPI", icon: Smartphone, tag: "Not charged" },
-  { id: "UPI_CUSTOM", name: "Other UPI ID / VPA", type: "UPI_MANUAL", icon: Zap, tag: "Not charged" },
-  { id: "NET_BANKING_HDFC", name: "HDFC NetBanking", type: "NET_BANKING", icon: CreditCard, tag: "Not charged" },
-  { id: "NET_BANKING_SBI", name: "SBI NetBanking", type: "NET_BANKING", icon: CreditCard, tag: "Not charged" },
-  { id: "NET_BANKING_ICICI", name: "ICICI NetBanking", type: "NET_BANKING", icon: CreditCard, tag: "Not charged" },
-  { id: "DEBIT_CARD", name: "Debit Card / RuPay", type: "CARD", icon: CreditCard, tag: "Visa/MC/RuPay" },
+const PAYMENT_METHODS: PaymentMethodItem[] = [
+  { id: "UPI_GPAY", name: "Google Pay", shortName: "Google Pay", type: "UPI", icon: Smartphone, subtitle: "Demo UPI", accent: "#06b6d4" },
+  { id: "UPI_PHONEPE", name: "PhonePe", shortName: "PhonePe", type: "UPI", icon: Smartphone, subtitle: "Demo UPI", accent: "#8b5cf6" },
+  { id: "UPI_PAYTM", name: "Paytm UPI", shortName: "Paytm UPI", type: "UPI", icon: Smartphone, subtitle: "Demo UPI", accent: "#38bdf8" },
+  { id: "UPI_CUSTOM", name: "Other UPI ID / VPA", shortName: "Other UPI ID", type: "UPI_MANUAL", icon: Zap, subtitle: "Enter VPA", accent: "#10b981" },
+  { id: "NET_BANKING_HDFC", name: "HDFC NetBanking", shortName: "HDFC", type: "NET_BANKING", icon: Landmark, subtitle: "Demo Bank", accent: "#60a5fa" },
+  { id: "NET_BANKING_SBI", name: "SBI NetBanking", shortName: "SBI", type: "NET_BANKING", icon: Landmark, subtitle: "Demo Bank", accent: "#38bdf8" },
+  { id: "NET_BANKING_ICICI", name: "ICICI NetBanking", shortName: "ICICI", type: "NET_BANKING", icon: Landmark, subtitle: "Demo Bank", accent: "#a78bfa" },
+  { id: "DEBIT_CARD", name: "Debit Card / RuPay", shortName: "Debit Card / RuPay", type: "CARD", icon: CreditCard, subtitle: "Visa • Mastercard • RuPay (Simulated)", accent: "#10b981" },
 ];
+
+const UPI_METHODS = PAYMENT_METHODS.filter((m) => m.type === "UPI" || m.type === "UPI_MANUAL");
+const BANK_METHODS = PAYMENT_METHODS.filter((m) => m.type === "NET_BANKING");
+const CARD_METHODS = PAYMENT_METHODS.filter((m) => m.type === "CARD");
 
 export default function InvestScreen() {
   const router = useRouter();
@@ -138,6 +156,7 @@ export default function InvestScreen() {
   const amountNum = parseFloat(amountStr) || 0;
   const navNum = selectedFund ? parseFloat(String(selectedFund.nav)) || 10 : 10;
   const estimatedUnits = navNum > 0 ? (amountNum / navNum).toFixed(4) : "0.0000";
+  const selectedMethodObj = PAYMENT_METHODS.find((m) => m.id === selectedMethod);
 
   async function handleProceedPayment() {
     if (!selectedFund) {
@@ -173,7 +192,7 @@ export default function InvestScreen() {
       await new Promise((r) => setTimeout(r, 750));
       setProcessStep("confirming");
 
-      // Step 3: Real atomic execution on backend
+      // Step 3: Record simulated investment on backend
       const res = await fetch(`${API_URL}/api/portfolio/invest`, {
         method: "POST",
         headers: {
@@ -238,7 +257,12 @@ export default function InvestScreen() {
           >
             <ArrowLeft size={20} color="#fff" />
           </TouchableOpacity>
-          <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>Invest (Lump Sum)</Text>
+          <View style={{ alignItems: "center" }}>
+            <Text style={{ color: "#fff", fontSize: 17, fontWeight: "700" }}>Checkout (Simulated)</Text>
+            <Text style={{ color: AMBER, fontSize: 10.5, fontWeight: "700", letterSpacing: 0.4, marginTop: 1 }}>
+              DEMO MODE • NO REAL PAYMENT
+            </Text>
+          </View>
           <TouchableOpacity
             onPress={() => router.push("/transactions" as any)}
             style={{
@@ -258,12 +282,52 @@ export default function InvestScreen() {
 
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 20, paddingBottom: 40 }}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 18, paddingBottom: 40 }}
         >
+          {/* Simulated Payment Disclosure Card */}
+          <LinearGradient
+            colors={["rgba(245, 158, 11, 0.14)", "rgba(139, 92, 246, 0.10)"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              borderRadius: 18,
+              borderWidth: 1,
+              borderColor: "rgba(251, 191, 36, 0.35)",
+              paddingHorizontal: 14,
+              paddingVertical: 12,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 12,
+              marginBottom: 20,
+            }}
+          >
+            <View
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: 11,
+                backgroundColor: "rgba(251, 191, 36, 0.16)",
+                borderWidth: 1,
+                borderColor: "rgba(251, 191, 36, 0.35)",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Info size={17} color={AMBER} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: AMBER, fontSize: 11.5, fontWeight: "800", letterSpacing: 0.4 }}>
+                FAKE / SIMULATED PAYMENT ONLY
+              </Text>
+              <Text style={{ color: C.textMuted, fontSize: 11.5, lineHeight: 16, marginTop: 2 }}>
+                No real bank debit or UPI payment is made. Units are recorded only in your app portfolio.
+              </Text>
+            </View>
+          </LinearGradient>
 
           {/* Fund Selection Section */}
-          <Text style={{ color: C.pink, fontSize: 11, fontWeight: "700", letterSpacing: 1.2, marginBottom: 8 }}>
-            SELECT SCHEME
+          <Text style={{ color: C.cyan, fontSize: 11, fontWeight: "700", letterSpacing: 1.2, marginBottom: 8 }}>
+            SELECTED SCHEME
           </Text>
 
           {loadingInitialFund ? (
@@ -271,10 +335,11 @@ export default function InvestScreen() {
               style={{
                 backgroundColor: C.card,
                 padding: 24,
-                borderRadius: 20,
+                borderRadius: 22,
                 alignItems: "center",
                 borderWidth: 1,
                 borderColor: C.cardEdge,
+                marginBottom: 20,
               }}
             >
               <ActivityIndicator size="small" color={C.pink} />
@@ -292,25 +357,40 @@ export default function InvestScreen() {
                 ...depthShadow("sm"),
               }}
             >
-              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
+              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
                 <View style={{ flex: 1, marginRight: 12 }}>
-                  <Text style={{ color: "#fff", fontSize: 15, fontWeight: "700", marginBottom: 4 }} numberOfLines={2}>
+                  <View
+                    style={{
+                      alignSelf: "flex-start",
+                      paddingHorizontal: 8,
+                      paddingVertical: 3,
+                      borderRadius: 8,
+                      backgroundColor: "rgba(139, 92, 246, 0.16)",
+                      borderWidth: 1,
+                      borderColor: "rgba(139, 92, 246, 0.35)",
+                      marginBottom: 7,
+                    }}
+                  >
+                    <Text style={{ color: "#c4b5fd", fontSize: 10, fontWeight: "700" }}>
+                      {selectedFund.category} • Direct Growth
+                    </Text>
+                  </View>
+                  <Text style={{ color: "#fff", fontSize: 15, fontWeight: "700", lineHeight: 21 }} numberOfLines={2}>
                     {selectedFund.name}
                   </Text>
-                  <Text style={{ color: C.textFaint, fontSize: 12 }}>{selectedFund.category}</Text>
                 </View>
                 <TouchableOpacity
                   onPress={() => setShowFundSearch(true)}
                   style={{
-                    backgroundColor: "rgba(255,79,129,0.12)",
+                    backgroundColor: "rgba(6, 182, 212, 0.12)",
                     paddingHorizontal: 12,
                     paddingVertical: 6,
                     borderRadius: 999,
                     borderWidth: 1,
-                    borderColor: "rgba(255,79,129,0.3)",
+                    borderColor: "rgba(6, 182, 212, 0.35)",
                   }}
                 >
-                  <Text style={{ color: C.pink, fontSize: 11, fontWeight: "700" }}>Change</Text>
+                  <Text style={{ color: C.cyan, fontSize: 11, fontWeight: "700" }}>Change</Text>
                 </TouchableOpacity>
               </View>
 
@@ -345,7 +425,7 @@ export default function InvestScreen() {
               style={{
                 backgroundColor: C.card,
                 padding: 18,
-                borderRadius: 20,
+                borderRadius: 22,
                 borderWidth: 1,
                 borderColor: C.cardEdge,
                 flexDirection: "row",
@@ -355,7 +435,7 @@ export default function InvestScreen() {
               }}
             >
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-                <Search size={20} color={C.pink} />
+                <Search size={20} color={C.cyan} />
                 <Text style={{ color: C.textMuted, fontSize: 14 }}>Search and select a mutual fund...</Text>
               </View>
               <ChevronRight size={18} color={C.textMuted} />
@@ -363,7 +443,7 @@ export default function InvestScreen() {
           )}
 
           {/* Investment Amount Input */}
-          <Text style={{ color: C.pink, fontSize: 11, fontWeight: "700", letterSpacing: 1.2, marginBottom: 8 }}>
+          <Text style={{ color: C.cyan, fontSize: 11, fontWeight: "700", letterSpacing: 1.2, marginBottom: 8 }}>
             INVESTMENT AMOUNT
           </Text>
 
@@ -373,13 +453,25 @@ export default function InvestScreen() {
               borderRadius: 22,
               borderWidth: 1,
               borderColor: C.cardEdge,
-              padding: 20,
-              marginBottom: 20,
+              padding: 18,
+              marginBottom: 14,
               ...depthShadow("sm"),
             }}
           >
-            <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 14 }}>
-              <Text style={{ color: "#fff", fontSize: 32, fontWeight: "700", marginRight: 8 }}>₹</Text>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                backgroundColor: C.input,
+                borderWidth: 1,
+                borderColor: C.inputBorder,
+                borderRadius: 16,
+                paddingHorizontal: 14,
+                paddingVertical: 10,
+                marginBottom: 14,
+              }}
+            >
+              <Text style={{ color: C.cyan, fontSize: 28, fontWeight: "700", marginRight: 8 }}>₹</Text>
               <TextInput
                 keyboardType="numeric"
                 value={amountStr}
@@ -389,7 +481,7 @@ export default function InvestScreen() {
                 style={{
                   flex: 1,
                   color: "#fff",
-                  fontSize: 32,
+                  fontSize: 28,
                   fontWeight: "700",
                   padding: 0,
                 }}
@@ -408,7 +500,7 @@ export default function InvestScreen() {
                       paddingHorizontal: 12,
                       paddingVertical: 7,
                       borderRadius: 999,
-                      backgroundColor: isSelected ? "rgba(255,79,129,0.2)" : C.input,
+                      backgroundColor: isSelected ? "rgba(139, 92, 246, 0.25)" : C.input,
                       borderWidth: 1,
                       borderColor: isSelected ? C.pink : C.inputBorder,
                     }}
@@ -428,54 +520,228 @@ export default function InvestScreen() {
             </View>
           </View>
 
-          {/* Estimated Units Card */}
+          {/* Order Breakdown Card */}
           <LinearGradient
-            colors={["rgba(255,79,129,0.08)", "rgba(121,82,252,0.08)"]}
+            colors={["rgba(139, 92, 246, 0.10)", "rgba(6, 182, 212, 0.08)"]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={{
               borderRadius: 20,
               borderWidth: 1,
-              borderColor: "rgba(255,255,255,0.08)",
+              borderColor: C.cardEdge,
               padding: 16,
               marginBottom: 24,
+              gap: 9,
             }}
           >
-            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-              <Text style={{ color: C.textMuted, fontSize: 13 }}>Estimated Units Allotted</Text>
-              <Text style={{ color: C.cyan, fontSize: 16, fontWeight: "700" }}>{estimatedUnits} units</Text>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+              <Text style={{ color: C.textMuted, fontSize: 12.5 }}>Estimated Units Allotted</Text>
+              <Text style={{ color: C.cyan, fontSize: 15, fontWeight: "700" }}>{estimatedUnits} units</Text>
             </View>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-              <Text style={{ color: C.textFaint, fontSize: 11 }}>Applicable NAV</Text>
-              <Text style={{ color: "#fff", fontSize: 12, fontWeight: "600" }}>₹{navNum.toFixed(4)} {"(Today's NAV)"}</Text>
+              <Text style={{ color: C.textFaint, fontSize: 12 }}>Applicable NAV</Text>
+              <Text style={{ color: "#fff", fontSize: 12.5, fontWeight: "600" }}>₹{navNum.toFixed(4)} {"(Today's NAV)"}</Text>
             </View>
-            <View style={{ marginTop: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.05)" }}>
-              <Text style={{ color: C.textFaint, fontSize: 10 }}>
-                {"Orders placed before 2:00 PM IST qualify for today's NAV execution. Zero transaction fee."}
-              </Text>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+              <Text style={{ color: C.textFaint, fontSize: 12 }}>Platform Fee & Charges</Text>
+              <Text style={{ color: GREEN, fontSize: 12.5, fontWeight: "700" }}>₹0 (Free)</Text>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                paddingTop: 9,
+                borderTopWidth: 1,
+                borderTopColor: "rgba(255,255,255,0.06)",
+              }}
+            >
+              <Text style={{ color: C.textFaint, fontSize: 12 }}>Checkout Mode</Text>
+              <View
+                style={{
+                  backgroundColor: "rgba(251, 191, 36, 0.14)",
+                  borderWidth: 1,
+                  borderColor: "rgba(251, 191, 36, 0.35)",
+                  paddingHorizontal: 8,
+                  paddingVertical: 3,
+                  borderRadius: 999,
+                }}
+              >
+                <Text style={{ color: AMBER, fontSize: 10.5, fontWeight: "700" }}>Simulated • No Debit</Text>
+              </View>
             </View>
           </LinearGradient>
 
           {/* Payment Method Selector */}
-          <Text style={{ color: C.pink, fontSize: 11, fontWeight: "700", letterSpacing: 1.2, marginBottom: 12 }}>
-            PAYMENT METHOD
-          </Text>
-          <Text style={{ color: C.textMuted, fontSize: 12, marginBottom: 12 }}>
-            Payments are not available yet. Units are recorded without any payment.
-          </Text>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+            <Text style={{ color: C.cyan, fontSize: 11, fontWeight: "700", letterSpacing: 1.2 }}>
+              SIMULATED PAYMENT METHOD
+            </Text>
+            <Text style={{ color: AMBER, fontSize: 10.5, fontWeight: "700" }}>Demo Only</Text>
+          </View>
 
-          <View style={{ gap: 10, marginBottom: 28 }}>
-            {PAYMENT_METHODS.map((method) => {
+          {/* UPI Quick Grid (2 columns) */}
+          <Text style={{ color: C.textFaint, fontSize: 11, fontWeight: "600", marginBottom: 8 }}>
+            UPI APPS (SIMULATED)
+          </Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10, marginBottom: 14 }}>
+            {UPI_METHODS.map((method) => {
               const active = selectedMethod === method.id;
               const Icon = method.icon;
               return (
                 <TouchableOpacity
                   key={method.id}
                   onPress={() => setSelectedMethod(method.id)}
+                  activeOpacity={0.85}
                   style={{
-                    backgroundColor: active ? "rgba(255,79,129,0.12)" : C.card,
+                    width: "48.5%",
+                    backgroundColor: active ? "rgba(139, 92, 246, 0.16)" : C.card,
                     borderWidth: 1,
                     borderColor: active ? C.pink : C.cardEdge,
+                    borderRadius: 18,
+                    padding: 12,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
+                    <View
+                      style={{
+                        width: 34,
+                        height: 34,
+                        borderRadius: 11,
+                        backgroundColor: active ? method.accent : C.input,
+                        borderWidth: 1,
+                        borderColor: active ? "rgba(255,255,255,0.2)" : C.inputBorder,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Icon size={16} color={active ? "#fff" : method.accent} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ color: "#fff", fontWeight: "600", fontSize: 12.5 }} numberOfLines={1}>
+                        {method.shortName}
+                      </Text>
+                      <Text style={{ color: C.textFaint, fontSize: 10 }}>{method.subtitle}</Text>
+                    </View>
+                  </View>
+                  {active && (
+                    <View
+                      style={{
+                        width: 18,
+                        height: 18,
+                        borderRadius: 9,
+                        backgroundColor: C.pink,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        marginLeft: 4,
+                      }}
+                    >
+                      <Check size={11} color="#fff" strokeWidth={3} />
+                    </View>
+                  )}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          {selectedMethod === "UPI_CUSTOM" && (
+            <View
+              style={{
+                backgroundColor: C.card,
+                borderRadius: 18,
+                borderWidth: 1,
+                borderColor: "rgba(16, 185, 129, 0.35)",
+                padding: 14,
+                marginBottom: 14,
+              }}
+            >
+              <Text style={{ color: C.textMuted, fontSize: 12, marginBottom: 8 }}>
+                Enter demo VPA / UPI ID (no charge):
+              </Text>
+              <TextInput
+                value={customUpiId}
+                onChangeText={setCustomUpiId}
+                placeholder="e.g. demo@okaxis"
+                placeholderTextColor={C.textFaint}
+                autoCapitalize="none"
+                style={{
+                  backgroundColor: C.input,
+                  borderWidth: 1,
+                  borderColor: C.inputBorder,
+                  borderRadius: 12,
+                  paddingHorizontal: 14,
+                  paddingVertical: 10,
+                  color: "#fff",
+                  fontSize: 14,
+                }}
+              />
+            </View>
+          )}
+
+          {/* NetBanking 3-Tile Row */}
+          <Text style={{ color: C.textFaint, fontSize: 11, fontWeight: "600", marginBottom: 8 }}>
+            NETBANKING (SIMULATED)
+          </Text>
+          <View style={{ flexDirection: "row", gap: 8, marginBottom: 14 }}>
+            {BANK_METHODS.map((method) => {
+              const active = selectedMethod === method.id;
+              const Icon = method.icon;
+              return (
+                <TouchableOpacity
+                  key={method.id}
+                  onPress={() => setSelectedMethod(method.id)}
+                  activeOpacity={0.85}
+                  style={{
+                    flex: 1,
+                    backgroundColor: active ? "rgba(6, 182, 212, 0.14)" : C.card,
+                    borderWidth: 1,
+                    borderColor: active ? C.cyan : C.cardEdge,
+                    borderRadius: 16,
+                    paddingVertical: 12,
+                    paddingHorizontal: 8,
+                    alignItems: "center",
+                    gap: 6,
+                  }}
+                >
+                  <View
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: 10,
+                      backgroundColor: active ? C.cyan : C.input,
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <Icon size={16} color={active ? "#050310" : method.accent} />
+                  </View>
+                  <Text style={{ color: "#fff", fontWeight: "700", fontSize: 12 }}>{method.shortName}</Text>
+                  <Text style={{ color: C.textFaint, fontSize: 10 }}>{method.subtitle}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          {/* Debit Card Option */}
+          <Text style={{ color: C.textFaint, fontSize: 11, fontWeight: "600", marginBottom: 8 }}>
+            CARDS (SIMULATED)
+          </Text>
+          <View style={{ gap: 10, marginBottom: 24 }}>
+            {CARD_METHODS.map((method) => {
+              const active = selectedMethod === method.id;
+              const Icon = method.icon;
+              return (
+                <TouchableOpacity
+                  key={method.id}
+                  onPress={() => setSelectedMethod(method.id)}
+                  activeOpacity={0.85}
+                  style={{
+                    backgroundColor: active ? "rgba(16, 185, 129, 0.14)" : C.card,
+                    borderWidth: 1,
+                    borderColor: active ? C.emerald : C.cardEdge,
                     borderRadius: 18,
                     padding: 14,
                     flexDirection: "row",
@@ -483,22 +749,22 @@ export default function InvestScreen() {
                     justifyContent: "space-between",
                   }}
                 >
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1 }}>
                     <View
                       style={{
-                        width: 38,
-                        height: 38,
-                        borderRadius: 12,
-                        backgroundColor: active ? C.pink : C.input,
+                        width: 36,
+                        height: 36,
+                        borderRadius: 11,
+                        backgroundColor: active ? C.emerald : C.input,
                         alignItems: "center",
                         justifyContent: "center",
                       }}
                     >
-                      <Icon size={18} color="#fff" />
+                      <Icon size={17} color={active ? "#050310" : C.emerald} />
                     </View>
-                    <View>
-                      <Text style={{ color: "#fff", fontWeight: "600", fontSize: 14 }}>{method.name}</Text>
-                      <Text style={{ color: C.textFaint, fontSize: 11 }}>{method.tag}</Text>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ color: "#fff", fontWeight: "600", fontSize: 13.5 }}>{method.name}</Text>
+                      <Text style={{ color: C.textFaint, fontSize: 11 }}>{method.subtitle}</Text>
                     </View>
                   </View>
 
@@ -508,79 +774,45 @@ export default function InvestScreen() {
                       height: 20,
                       borderRadius: 10,
                       borderWidth: 2,
-                      borderColor: active ? C.pink : C.textFaint,
+                      borderColor: active ? C.emerald : C.textFaint,
                       alignItems: "center",
                       justifyContent: "center",
                     }}
                   >
-                    {active && (
-                      <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: C.pink }} />
-                    )}
+                    {active && <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: C.emerald }} />}
                   </View>
                 </TouchableOpacity>
               );
             })}
-
-            {selectedMethod === "UPI_CUSTOM" && (
-              <View
-                style={{
-                  backgroundColor: C.card,
-                  borderRadius: 18,
-                  borderWidth: 1,
-                  borderColor: C.cardEdge,
-                  padding: 14,
-                  marginTop: 4,
-                }}
-              >
-                <Text style={{ color: C.textMuted, fontSize: 12, marginBottom: 8 }}>Enter your VPA / UPI ID:</Text>
-                <TextInput
-                  value={customUpiId}
-                  onChangeText={setCustomUpiId}
-                  placeholder="e.g. yourname@okaxis"
-                  placeholderTextColor={C.textFaint}
-                  autoCapitalize="none"
-                  style={{
-                    backgroundColor: C.input,
-                    borderWidth: 1,
-                    borderColor: C.inputBorder,
-                    borderRadius: 12,
-                    paddingHorizontal: 14,
-                    paddingVertical: 10,
-                    color: "#fff",
-                    fontSize: 14,
-                  }}
-                />
-              </View>
-            )}
           </View>
 
           {errorMessage && (
             <View
               style={{
-                backgroundColor: "rgba(255,107,129,0.15)",
+                backgroundColor: "rgba(239, 68, 68, 0.14)",
                 borderWidth: 1,
-                borderColor: "rgba(255,107,129,0.4)",
+                borderColor: "rgba(248, 113, 113, 0.4)",
                 padding: 14,
                 borderRadius: 16,
                 marginBottom: 16,
               }}
             >
-              <Text style={{ color: "#ff6b81", fontSize: 13, fontWeight: "600" }}>{errorMessage}</Text>
+              <Text style={{ color: "#f87171", fontSize: 13, fontWeight: "600" }}>{errorMessage}</Text>
             </View>
           )}
 
-          {/* Invest Now CTA */}
+          {/* Simulated Checkout CTA */}
           <TouchableOpacity
             onPress={handleProceedPayment}
             activeOpacity={0.85}
-            style={{ borderRadius: 20, overflow: "hidden", ...depthShadow("md") }}
+            style={{ borderRadius: 22, overflow: "hidden", ...depthShadow("md") }}
           >
             <LinearGradient
-              colors={[C.pink, C.violet]}
+              colors={["#8b5cf6", "#06b6d4", "#10b981"]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={{
-                paddingVertical: 18,
+                paddingVertical: 17,
                 alignItems: "center",
                 justifyContent: "center",
                 flexDirection: "row",
@@ -588,11 +820,14 @@ export default function InvestScreen() {
               }}
             >
               <ShieldCheck size={20} color="#fff" />
-              <Text style={{ color: "#fff", fontSize: 16, fontWeight: "700" }}>
-                Record ₹{amountNum.toLocaleString("en-IN")} Investment
+              <Text style={{ color: "#fff", fontSize: 15.5, fontWeight: "700" }}>
+                Simulate ₹{amountNum.toLocaleString("en-IN")} Payment
               </Text>
             </LinearGradient>
           </TouchableOpacity>
+          <Text style={{ color: C.textFaint, fontSize: 11, textAlign: "center", marginTop: 10 }}>
+            Simulated transaction only — no real money will be charged.
+          </Text>
         </ScrollView>
 
         {/* Modal 1: Fund Search Modal */}
@@ -600,7 +835,7 @@ export default function InvestScreen() {
           <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.85)", justifyContent: "flex-end" }}>
             <View
               style={{
-                backgroundColor: "#0d0b17",
+                backgroundColor: "#0a0f1d",
                 borderTopLeftRadius: 30,
                 borderTopRightRadius: 30,
                 borderTopWidth: 1,
@@ -650,7 +885,7 @@ export default function InvestScreen() {
                   autoFocus
                   style={{ flex: 1, color: "#fff", fontSize: 14, padding: 0 }}
                 />
-                {searching && <ActivityIndicator size="small" color={C.pink} />}
+                {searching && <ActivityIndicator size="small" color={C.cyan} />}
               </View>
 
               <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
@@ -672,7 +907,7 @@ export default function InvestScreen() {
                         {fund.name}
                       </Text>
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                        <Text style={{ color: C.pink, fontSize: 11, fontWeight: "600" }}>{fund.category}</Text>
+                        <Text style={{ color: C.cyan, fontSize: 11, fontWeight: "600" }}>{fund.category}</Text>
                         <Text style={{ color: C.textFaint, fontSize: 11 }}>•</Text>
                         <Text style={{ color: C.textMuted, fontSize: 11 }}>NAV: ₹{parseFloat(String(fund.nav || 0)).toFixed(2)}</Text>
                       </View>
@@ -681,7 +916,7 @@ export default function InvestScreen() {
                 ) : (
                   <View style={{ alignItems: "center", paddingTop: 40 }}>
                     <Text style={{ color: C.textMuted, fontSize: 13 }}>
-                      {searchQuery.length < 2 ? "Type to search over 1,000+ mutual funds" : "No matching funds found"}
+                      {searchQuery.length < 2 ? "Type to search mutual funds" : "No matching funds found"}
                     </Text>
                   </View>
                 )}
@@ -690,7 +925,7 @@ export default function InvestScreen() {
           </View>
         </Modal>
 
-        {/* Modal 2: Payment Gateway Processing & Success */}
+        {/* Modal 2: Simulated Payment Gateway Processing & Receipt */}
         <Modal visible={processing || !!successData} transparent animationType="fade">
           <View
             style={{
@@ -705,41 +940,84 @@ export default function InvestScreen() {
               <View
                 style={{
                   width: "100%",
-                  backgroundColor: C.card,
+                  backgroundColor: "#0d1324",
                   borderRadius: 28,
                   borderWidth: 1,
                   borderColor: C.cardEdge,
-                  padding: 28,
+                  padding: 26,
                   alignItems: "center",
                   ...depthShadow("lg"),
                 }}
               >
-                <ActivityIndicator size="large" color={C.pink} style={{ marginBottom: 20 }} />
-                <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700", marginBottom: 8 }}>
+                <View
+                  style={{
+                    backgroundColor: "rgba(251, 191, 36, 0.14)",
+                    borderWidth: 1,
+                    borderColor: "rgba(251, 191, 36, 0.35)",
+                    paddingHorizontal: 10,
+                    paddingVertical: 4,
+                    borderRadius: 999,
+                    marginBottom: 18,
+                  }}
+                >
+                  <Text style={{ color: AMBER, fontSize: 10.5, fontWeight: "800", letterSpacing: 0.6 }}>
+                    SIMULATED GATEWAY • NO REAL CHARGE
+                  </Text>
+                </View>
+
+                <ActivityIndicator size="large" color={C.cyan} style={{ marginBottom: 18 }} />
+                <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700", marginBottom: 6, textAlign: "center" }}>
                   {processStep === "connecting"
-                    ? "Preparing your order..."
+                    ? "Opening Demo Payment..."
                     : processStep === "authorizing"
-                    ? "Checking details..."
-                    : "Confirming Unit Allotment..."}
+                    ? "Simulating Approval..."
+                    : "Recording Demo Units..."}
                 </Text>
-                <Text style={{ color: C.textMuted, fontSize: 12, textAlign: "center", marginBottom: 20 }}>
-                  No money is collected. Units are only recorded in this app.
+                <Text style={{ color: C.textMuted, fontSize: 12, textAlign: "center", marginBottom: 18, lineHeight: 17 }}>
+                  Fake checkout via {selectedMethodObj?.name || selectedMethod}. No money leaves your bank.
                 </Text>
+
+                {/* Step Indicators */}
+                <View style={{ flexDirection: "row", width: "100%", justifyContent: "space-between", marginBottom: 10 }}>
+                  {[
+                    { key: "connecting", label: "Gateway" },
+                    { key: "authorizing", label: "Approval" },
+                    { key: "confirming", label: "Units" },
+                  ].map((s, idx) => {
+                    const active =
+                      processStep === s.key ||
+                      (processStep === "authorizing" && idx === 0) ||
+                      processStep === "confirming";
+                    return (
+                      <Text
+                        key={s.key}
+                        style={{
+                          color: active ? C.cyan : C.textFaint,
+                          fontSize: 11,
+                          fontWeight: active ? "700" : "500",
+                        }}
+                      >
+                        {idx + 1}. {s.label}
+                      </Text>
+                    );
+                  })}
+                </View>
+
                 <View
                   style={{
                     width: "100%",
-                    height: 4,
+                    height: 5,
                     backgroundColor: C.input,
-                    borderRadius: 2,
+                    borderRadius: 3,
                     overflow: "hidden",
                   }}
                 >
                   <LinearGradient
-                    colors={[C.pink, C.violet]}
+                    colors={["#8b5cf6", "#06b6d4", "#10b981"]}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 0 }}
                     style={{
-                      width: processStep === "connecting" ? "35%" : processStep === "authorizing" ? "70%" : "95%",
+                      width: processStep === "connecting" ? "33%" : processStep === "authorizing" ? "68%" : "96%",
                       height: "100%",
                     }}
                   />
@@ -751,34 +1029,52 @@ export default function InvestScreen() {
               <View
                 style={{
                   width: "100%",
-                  backgroundColor: C.card,
+                  backgroundColor: "#0d1324",
                   borderRadius: 28,
                   borderWidth: 1,
                   borderColor: C.cardEdge,
-                  padding: 28,
+                  padding: 26,
                   alignItems: "center",
                   ...depthShadow("lg"),
                 }}
               >
                 <View
                   style={{
-                    width: 64,
-                    height: 64,
-                    borderRadius: 32,
-                    backgroundColor: "rgba(74,222,128,0.15)",
-                    alignItems: "center",
-                    justifyContent: "center",
+                    backgroundColor: "rgba(251, 191, 36, 0.14)",
+                    borderWidth: 1,
+                    borderColor: "rgba(251, 191, 36, 0.35)",
+                    paddingHorizontal: 10,
+                    paddingVertical: 4,
+                    borderRadius: 999,
                     marginBottom: 16,
                   }}
                 >
-                  <CheckCircle2 size={36} color={GREEN} />
+                  <Text style={{ color: AMBER, fontSize: 10, fontWeight: "800", letterSpacing: 0.6 }}>
+                    SIMULATED RECEIPT • NOT A REAL PAYMENT
+                  </Text>
+                </View>
+
+                <View
+                  style={{
+                    width: 60,
+                    height: 60,
+                    borderRadius: 30,
+                    backgroundColor: "rgba(74,222,128,0.15)",
+                    borderWidth: 1,
+                    borderColor: "rgba(74,222,128,0.35)",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginBottom: 14,
+                  }}
+                >
+                  <CheckCircle2 size={32} color={GREEN} />
                 </View>
 
                 <Text style={{ color: "#fff", fontSize: 20, fontWeight: "700", marginBottom: 4 }}>
-                  Investment Recorded
+                  Simulated Payment Complete
                 </Text>
-                <Text style={{ color: C.textMuted, fontSize: 13, textAlign: "center", marginBottom: 20 }}>
-                  ₹{successData.amount.toLocaleString("en-IN")} allocated to {successData.fundName}
+                <Text style={{ color: C.textMuted, fontSize: 13, textAlign: "center", marginBottom: 18 }}>
+                  ₹{successData.amount.toLocaleString("en-IN")} demo order recorded in {successData.fundName}
                 </Text>
 
                 {/* Receipt Card */}
@@ -791,11 +1087,11 @@ export default function InvestScreen() {
                     borderColor: C.inputBorder,
                     padding: 16,
                     gap: 10,
-                    marginBottom: 24,
+                    marginBottom: 22,
                   }}
                 >
                   <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                    <Text style={{ color: C.textFaint, fontSize: 12 }}>Units Allotted</Text>
+                    <Text style={{ color: C.textFaint, fontSize: 12 }}>Units Recorded</Text>
                     <Text style={{ color: C.cyan, fontWeight: "700", fontSize: 13 }}>{successData.units} Units</Text>
                   </View>
                   <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -803,12 +1099,18 @@ export default function InvestScreen() {
                     <Text style={{ color: "#fff", fontWeight: "600", fontSize: 13 }}>₹{successData.nav.toFixed(4)}</Text>
                   </View>
                   <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                    <Text style={{ color: C.textFaint, fontSize: 12 }}>Transaction Ref</Text>
-                    <Text style={{ color: C.textMuted, fontSize: 12 }}>TXN-{successData.transaction?.id || Date.now()}</Text>
+                    <Text style={{ color: C.textFaint, fontSize: 12 }}>Demo Ref</Text>
+                    <Text style={{ color: C.textMuted, fontSize: 12 }}>SIM-{successData.transaction?.id || Date.now()}</Text>
                   </View>
                   <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                    <Text style={{ color: C.textFaint, fontSize: 12 }}>Payment (not taken)</Text>
-                    <Text style={{ color: GREEN, fontWeight: "600", fontSize: 12 }}>{selectedMethod}</Text>
+                    <Text style={{ color: C.textFaint, fontSize: 12 }}>Payment Method</Text>
+                    <Text style={{ color: "#fff", fontWeight: "600", fontSize: 12 }}>
+                      {selectedMethodObj?.name || selectedMethod}
+                    </Text>
+                  </View>
+                  <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                    <Text style={{ color: C.textFaint, fontSize: 12 }}>Charge Status</Text>
+                    <Text style={{ color: AMBER, fontWeight: "700", fontSize: 12 }}>Fake / No Real Charge</Text>
                   </View>
                 </View>
 
@@ -825,7 +1127,9 @@ export default function InvestScreen() {
                     }}
                   >
                     <LinearGradient
-                      colors={[C.pink, C.violet]}
+                      colors={["#8b5cf6", "#06b6d4", "#10b981"]}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 0 }}
                       style={{ paddingVertical: 14, alignItems: "center" }}
                     >
                       <Text style={{ color: "#fff", fontSize: 15, fontWeight: "700" }}>Go to My Portfolio</Text>
