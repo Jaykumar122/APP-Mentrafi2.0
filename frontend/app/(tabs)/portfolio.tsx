@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import {
   AlertCircle,
   ArrowDownCircle,
@@ -25,7 +25,7 @@ import {
   Wallet,
   X,
 } from "lucide-react-native";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Modal,
@@ -84,7 +84,7 @@ type PortfolioData = {
   gainPercent: number;
   todayChange: number | null; // null: no daily NAV history to compare
   todayChangePercent: number | null;
-  xirr: number;
+  xirr: number | null; // null: history too short or incomplete
   totalHoldingsCount?: number;
   holdings: Holding[];
   allocations: Allocation[];
@@ -235,9 +235,11 @@ export default function PortfolioScreen() {
     }
   }
 
-  useEffect(() => {
-    fetchPortfolio();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      fetchPortfolio();
+    }, [])
+  );
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -260,7 +262,7 @@ export default function PortfolioScreen() {
   const gainPercent = portfolio?.gainPercent ?? 0;
   const todayChange = portfolio?.todayChange ?? 0;
   const todayChangePercent = portfolio?.todayChangePercent ?? 0;
-  const xirr = portfolio?.xirr ?? 0;
+  const xirr = portfolio?.xirr ?? null;
 
   const hasTodayChange = portfolio?.todayChange != null;
   const isTodayPositive = todayChangePercent >= 0;
@@ -598,7 +600,9 @@ export default function PortfolioScreen() {
                     </Text>
                   </View>
                   <Text style={{ color: C.textFaint, fontSize: 12, fontWeight: "500" }}>
-                    {showBalance && hasTodayChange
+                    {!hasTodayChange
+                      ? ""
+                      : showBalance
                       ? `${isTodayPositive ? "+" : "-"}₹${Math.abs(todayChange).toFixed(2)}`
                       : "••••"}
                   </Text>
@@ -645,7 +649,7 @@ export default function PortfolioScreen() {
                       Annualized XIRR
                     </Text>
                     <Text style={{ color: CYAN, fontWeight: "700", fontSize: 15 }}>
-                      {showBalance ? `${xirr.toFixed(1)}%` : "••••"}
+                      {showBalance ? (xirr === null ? "—" : `${xirr.toFixed(1)}%`) : "••••"}
                     </Text>
                   </View>
                 </View>

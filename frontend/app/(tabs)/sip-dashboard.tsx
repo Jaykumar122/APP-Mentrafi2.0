@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   ArrowLeft,
@@ -13,7 +13,7 @@ import {
   TrendingUp,
   X,
 } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Modal,
@@ -25,6 +25,7 @@ import {
   View,
 } from "react-native";
 import { AuthBackground, C, depthShadow } from "../(auth)/login";
+import { showAlert } from "../../utils/alert";
 import { API_URL } from "../../utils/api";
 
 const GREEN = "#4ade80";
@@ -142,13 +143,11 @@ export default function SIPDashboard() {
     }
   }
 
-  useEffect(() => {
-    (async () => {
-      setLoading(true);
-      await fetchSIPs();
-      setLoading(false);
-    })();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      fetchSIPs().finally(() => setLoading(false));
+    }, [])
+  );
 
   async function onRefresh() {
     setRefreshing(true);
@@ -233,6 +232,22 @@ export default function SIPDashboard() {
     setDurationInput(String(sip.total));
     setFormError(null);
     setShowSipModal(true);
+  }
+
+  // The SIP calculator opens this screen with the amount to start a SIP with.
+  const params = useLocalSearchParams<{ amount?: string; at?: string }>();
+  useEffect(() => {
+    const amount = Number(params.amount);
+    if (!(amount > 0)) return;
+    openAddModal();
+    setAmountInput(String(Math.round(amount)));
+  }, [params.amount, params.at]);
+
+  function confirmCancelSip() {
+    showAlert("Cancel this SIP?", "No further installments will be recorded. This cannot be undone.", [
+      { text: "Keep SIP", style: "cancel" },
+      { text: "Cancel SIP", style: "destructive", onPress: cancelSip },
+    ]);
   }
 
   async function submitSipForm() {
@@ -704,7 +719,7 @@ export default function SIPDashboard() {
               </TouchableOpacity>
             </View>
 
-            <ScrollView showsVerticalScrollIndicator={false}>
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               {modalMode === "add" ? (
                 <View style={{ marginBottom: 16 }}>
                   <Text style={{ color: C.textFaint, fontSize: 12, marginBottom: 8 }}>Fund</Text>
@@ -875,7 +890,7 @@ export default function SIPDashboard() {
               </TouchableOpacity>
 
               {modalMode === "edit" && (
-                <TouchableOpacity onPress={cancelSip} disabled={submitting} style={{ marginTop: 14, alignItems: "center" }}>
+                <TouchableOpacity onPress={confirmCancelSip} disabled={submitting} style={{ marginTop: 14, alignItems: "center" }}>
                   <Text style={{ color: C.textMuted, fontSize: 12, fontWeight: "600" }}>Cancel this SIP</Text>
                 </TouchableOpacity>
               )}

@@ -1215,18 +1215,6 @@ export default function ProfileScreen() {
                     <Text style={{ color: "#fff", fontSize: 13.5, fontWeight: "700" }}>
                       {profile?.personalInfo?.phone || "Not linked"}
                     </Text>
-                    {profile?.personalInfo?.phone && (
-                      <View
-                        style={{
-                          backgroundColor: "rgba(16, 185, 129, 0.2)",
-                          paddingHorizontal: 6,
-                          paddingVertical: 2,
-                          borderRadius: 8,
-                        }}
-                      >
-                        <Text style={{ color: "#34d399", fontSize: 9.5, fontWeight: "700" }}>VERIFIED</Text>
-                      </View>
-                    )}
                   </View>
                 </View>
 
@@ -1253,7 +1241,7 @@ export default function ProfileScreen() {
                     </Text>
                     {calculatedAge !== null && (
                       <Text style={{ color: GREEN, fontSize: 11, fontWeight: "600", marginTop: 2 }}>
-                        🎂 {calculatedAge} years old (18+ Verified)
+                        🎂 {calculatedAge} years old (18+)
                       </Text>
                     )}
                   </View>

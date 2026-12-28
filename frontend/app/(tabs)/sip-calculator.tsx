@@ -534,7 +534,11 @@ export default function SIPCalculator() {
         {/* Actions */}
         <View style={{ gap: 12, marginBottom: 16 }}>
           <TouchableOpacity
-            onPress={() => router.push({ pathname: "/(tabs)/invest", params: { amount: String(mode === "Lumpsum" ? lumpsumInvestment : monthlyForCta) } })}
+            onPress={() =>
+              mode === "Lumpsum"
+                ? router.push({ pathname: "/(tabs)/invest", params: { amount: String(lumpsumInvestment) } })
+                : router.push({ pathname: "/(tabs)/sip-dashboard", params: { amount: String(monthlyForCta), at: String(Date.now()) } })
+            }
             accessibilityRole="button"
             style={{ borderRadius: 16, overflow: "hidden", ...depthShadow("md") }}
           >

@@ -194,7 +194,7 @@ export default function ProfileSetup() {
   // Form State
   const [phone, setPhone] = useState("");
   const [dob, setDob] = useState("");
-  const [occupation, setOccupation] = useState<string>("job");
+  const [occupation, setOccupation] = useState<string>("Doing Job / Salaried");
   const [monthlySipBudget, setMonthlySipBudget] = useState("5000");
   const [riskAppetite, setRiskAppetite] = useState<string>("Moderate");
   const [investmentGoal, setInvestmentGoal] = useState("🚀 Wealth Creation");

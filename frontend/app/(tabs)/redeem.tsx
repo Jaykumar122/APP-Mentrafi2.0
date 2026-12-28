@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   AlertCircle,
@@ -10,7 +10,7 @@ import {
   History,
   Layers,
 } from "lucide-react-native";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Modal,
@@ -72,6 +72,7 @@ export default function RedeemScreen() {
         const data = await res.json();
         const list: Holding[] = data.holdings || [];
         setHoldings(list);
+        if (list.length === 0) setSelectedHolding(null);
         if (list.length > 0) {
           setSelectedHolding(list[0]);
           const defaultUnits = (list[0].units * 0.5).toFixed(4);
@@ -86,9 +87,12 @@ export default function RedeemScreen() {
     }
   }
 
-  useEffect(() => {
-    fetchHoldings();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      setErrorMessage(null);
+      fetchHoldings();
+    }, [])
+  );
 
   function handleSelectHolding(h: Holding) {
     setSelectedHolding(h);
@@ -219,24 +223,6 @@ export default function RedeemScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 20, paddingBottom: 40 }}
         >
-          {errorMessage && (
-            <View
-              style={{
-                backgroundColor: "rgba(255,107,129,0.15)",
-                borderWidth: 1,
-                borderColor: "rgba(255,107,129,0.4)",
-                padding: 14,
-                borderRadius: 16,
-                marginBottom: 16,
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 8,
-              }}
-            >
-              <AlertCircle size={18} color={RED} />
-              <Text style={{ color: RED, fontSize: 13, fontWeight: "600", flex: 1 }}>{errorMessage}</Text>
-            </View>
-          )}
 
           {loading ? (
             <View style={{ alignItems: "center", paddingVertical: 50 }}>
@@ -469,6 +455,25 @@ export default function RedeemScreen() {
                   <Text style={{ color: C.textFaint, fontSize: 11 }}>Redemption is recorded only; no money is paid out</Text>
                 </View>
               </View>
+
+          {errorMessage && (
+            <View
+              style={{
+                backgroundColor: "rgba(255,107,129,0.15)",
+                borderWidth: 1,
+                borderColor: "rgba(255,107,129,0.4)",
+                padding: 14,
+                borderRadius: 16,
+                marginBottom: 16,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 8,
+              }}
+            >
+              <AlertCircle size={18} color={RED} />
+              <Text style={{ color: RED, fontSize: 13, fontWeight: "600", flex: 1 }}>{errorMessage}</Text>
+            </View>
+          )}
 
               {/* Redeem CTA */}
               <TouchableOpacity

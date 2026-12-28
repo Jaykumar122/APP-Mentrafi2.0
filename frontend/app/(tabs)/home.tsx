@@ -81,7 +81,7 @@ type PortfolioSummary = {
   gainPercent: number;
   todayChange: number | null; // null: no daily NAV history to compare
   todayChangePercent: number | null;
-  xirr: number;
+  xirr: number | null;
   holdings: Holding[];
 };
 
@@ -339,7 +339,7 @@ export default function HomeScreen() {
   const gainSign = isGainZero ? "" : isGainPositive ? "+" : "-";
   const gainValue = `${gainSign}₹${formatCompact(Math.abs(gainNum), 2)}`;
   const gainPercentValue = `${gainSign}${Math.abs(gainPctNum).toFixed(1)}%`;
-  const xirrValue = `${(portfolio?.xirr ?? 0).toFixed(1)}%`;
+  const xirrValue = portfolio?.xirr == null ? "—" : `${portfolio.xirr.toFixed(1)}%`;
   const holdings = (portfolio?.holdings ?? []).slice(0, 5);
   const hasTodayChange = portfolio?.todayChange != null;
   const isTodayPositive = todayChangePercent >= 0;

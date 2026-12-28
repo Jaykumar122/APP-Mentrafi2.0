@@ -91,6 +91,10 @@ export default function InvestScreen() {
           const data = await res.json();
           if (data.funds && data.funds.length > 0) {
             setSelectedFund(data.funds[0]);
+            setErrorMessage(null);
+          } else if (params.schemeCode) {
+            setSelectedFund(null);
+            setErrorMessage("That fund is not available. Please choose a fund.");
           }
         }
       } catch (e) {
@@ -256,20 +260,6 @@ export default function InvestScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 20, paddingBottom: 40 }}
         >
-          {errorMessage && (
-            <View
-              style={{
-                backgroundColor: "rgba(255,107,129,0.15)",
-                borderWidth: 1,
-                borderColor: "rgba(255,107,129,0.4)",
-                padding: 14,
-                borderRadius: 16,
-                marginBottom: 16,
-              }}
-            >
-              <Text style={{ color: "#ff6b81", fontSize: 13, fontWeight: "600" }}>{errorMessage}</Text>
-            </View>
-          )}
 
           {/* Fund Selection Section */}
           <Text style={{ color: C.pink, fontSize: 11, fontWeight: "700", letterSpacing: 1.2, marginBottom: 8 }}>
@@ -430,7 +420,7 @@ export default function InvestScreen() {
                         fontWeight: isSelected ? "700" : "500",
                       }}
                     >
-                      +₹{p.toLocaleString("en-IN")}
+                      ₹{p.toLocaleString("en-IN")}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -564,6 +554,21 @@ export default function InvestScreen() {
             )}
           </View>
 
+          {errorMessage && (
+            <View
+              style={{
+                backgroundColor: "rgba(255,107,129,0.15)",
+                borderWidth: 1,
+                borderColor: "rgba(255,107,129,0.4)",
+                padding: 14,
+                borderRadius: 16,
+                marginBottom: 16,
+              }}
+            >
+              <Text style={{ color: "#ff6b81", fontSize: 13, fontWeight: "600" }}>{errorMessage}</Text>
+            </View>
+          )}
+
           {/* Invest Now CTA */}
           <TouchableOpacity
             onPress={handleProceedPayment}
@@ -648,7 +653,7 @@ export default function InvestScreen() {
                 {searching && <ActivityIndicator size="small" color={C.pink} />}
               </View>
 
-              <ScrollView showsVerticalScrollIndicator={false}>
+              <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
                 {searchResults.length > 0 ? (
                   searchResults.map((fund) => (
                     <TouchableOpacity

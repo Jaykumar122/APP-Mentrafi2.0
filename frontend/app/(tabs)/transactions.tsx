@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   ArrowDownCircle,
@@ -9,7 +9,7 @@ import {
   Layers,
   RefreshCw,
 } from "lucide-react-native";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -99,10 +99,12 @@ export default function TransactionsScreen() {
     }
   }
 
-  useEffect(() => {
-    setLoading(true);
-    fetchTransactions(filter);
-  }, [filter]);
+  useFocusEffect(
+    useCallback(() => {
+      setLoading(true);
+      fetchTransactions(filter);
+    }, [filter])
+  );
 
   function onRefresh() {
     setRefreshing(true);

@@ -48,6 +48,7 @@ const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const GREEN = "#4ade80";
 
 type FundCardData = {
+  schemeCode?: number;
   id: string;
   name: string;
   category: string;
@@ -336,7 +337,15 @@ function FundCard({ fund }: { fund: FundCardData }) {
         </View>
 
         <TouchableOpacity
-          onPress={() => router.push("/(tabs)/invest" as any)}
+          onPress={() =>
+            router.push({
+              pathname: "/(tabs)/invest",
+              params: {
+                schemeCode: String(fund.schemeCode ?? fund.id),
+                amount: fund.monthlyAmount ? String(fund.monthlyAmount) : "",
+              },
+            })
+          }
           activeOpacity={0.8}
           style={{
             flexDirection: "row",
@@ -964,7 +973,8 @@ useEffect(() => {
         {/* Scrollable Conversation */}
         <KeyboardAvoidingView
           style={{ flex: 1 }}
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          // Android draws edge to edge, so the window does not resize for the keyboard by itself.
+          behavior="padding"
           keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
         >
           <ScrollView
