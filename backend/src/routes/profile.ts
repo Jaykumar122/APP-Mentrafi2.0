@@ -6,6 +6,8 @@ import fs from "fs";
 import pool from "../config/db";
 import { authenticateToken, AuthRequest } from "../middleware/auth";
 
+import { occupationLabel } from "../services/occupation";
+
 const router = Router();
 
 // ---------------------------------------------------------------------------
@@ -150,7 +152,7 @@ router.get("/", authenticateToken, async (req: AuthRequest, res) => {
         monthlySipBudget: personalInformation?.monthly_sip_budget ?? null,
         riskAppetite: personalInformation?.risk_appetite ?? null,
         investmentGoal: personalInformation?.investment_goal ?? null,
-        occupation: personalInformation?.occupation ?? null,
+        occupation: occupationLabel(personalInformation?.occupation),
       },
       memberSince: user.created_at,
       stats,
@@ -322,7 +324,7 @@ router.patch("/", authenticateToken, async (req: AuthRequest, res) => {
          monthlySipBudget: personalInformation?.monthly_sip_budget ?? null,
          riskAppetite: personalInformation?.risk_appetite ?? null,
          investmentGoal: personalInformation?.investment_goal ?? null,
-         occupation: personalInformation?.occupation ?? null,
+         occupation: occupationLabel(personalInformation?.occupation),
         },
       });
     } catch (error: any) {

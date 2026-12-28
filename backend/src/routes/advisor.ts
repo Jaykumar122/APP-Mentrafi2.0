@@ -7,6 +7,7 @@ import {
   isMentraFiAIOnline,
   UserProfileContext,
 } from "../services/aiService";
+import { occupationLabel } from "../services/occupation";
 
 const router = Router();
 
@@ -46,7 +47,7 @@ async function getUserProfile(userId?: number, bodyOverrides?: any): Promise<Use
       : bodyOverrides?.monthly_sip_budget ?? bodyOverrides?.budget;
     const effectiveRisk = row.risk_appetite ?? bodyOverrides?.risk_appetite ?? undefined;
     const effectiveGoal = row.investment_goal ?? bodyOverrides?.investment_goal ?? bodyOverrides?.goal ?? undefined;
-    const effectiveOccupation = row.occupation ?? bodyOverrides?.occupation ?? undefined;
+    const effectiveOccupation = occupationLabel(row.occupation ?? bodyOverrides?.occupation) ?? undefined;
 
     return {
       age: effectiveAge ? Number(effectiveAge) : undefined,

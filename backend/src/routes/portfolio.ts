@@ -2,6 +2,7 @@
 import { Router } from "express";
 import pool from "../config/db";
 import { authenticateToken, AuthRequest } from "../middleware/auth";
+import { xirrPercent } from "../services/xirr";
 
 const router = Router();
 
@@ -50,6 +51,28 @@ async function getDayChangeMap(schemeCodes: number[]) {
   return map;
 }
 
+// XIRR from the dated money in and out. A switch moves money between funds, so it
+// is no cash flow. Null when the history does not add up to what is held (rows
+// recorded before SIP installments were logged), as the dates would be guesses.
+async function portfolioXirr(userId: number, holdings: { scheme_code: number; units: string }[], totalValue: number) {
+  const { rows } = await pool.query(
+    `SELECT type, scheme_code, amount, units, target_scheme_code, target_units, created_at
+     FROM transactions WHERE user_id = $1 AND status = 'COMPLETED'`,
+    [userId]
+  );
+  const net = new Map<number, number>();
+  const add = (code: number, units: number) => net.set(code, (net.get(code) ?? 0) + units);
+  const flows: { amount: number; date: Date }[] = [];
+  for (const t of rows) {
+    add(t.scheme_code, t.type === "BUY" ? Number(t.units) : -Number(t.units));
+    if (t.type === "SWITCH") add(t.target_scheme_code, Number(t.target_units));
+    else flows.push({ amount: (t.type === "BUY" ? -1 : 1) * Number(t.amount), date: new Date(t.created_at) });
+  }
+  for (const h of holdings) add(h.scheme_code, -Number(h.units));
+  if ([...net.values()].some((left) => Math.abs(left) > 0.01)) return null;
+  return xirrPercent([...flows, { amount: totalValue, date: new Date() }]);
+}
+
 // ---------------------------------------------------------------------------
 // GET /api/portfolio — holdings, totals & allocation breakdown for the
 // logged-in user. Backs both the Home screen's portfolio card / holdings
@@ -75,13 +98,12 @@ router.get("/", authenticateToken, async (req: AuthRequest, res) => {
     let investedValue = 0;
     let todayChangeAmount = 0;
     let missingDayChange = false;
-    let earliestDate: Date | null = null;
 
     const allocationTotals: Record<AssetClass, number> = { Equity: 0, Debt: 0, Hybrid: 0 };
 
     const holdings = rows.map((r) => {
       const units = Number(r.units);
-      const currentNav = Number(r.current_nav ?? r.avg_purchase_nav ?? 0);
+      const currentNav = Number(r.current_nav) || Number(r.avg_purchase_nav) || 0;
       const value = units * currentNav;
       const invested = Number(r.invested_amount ?? 0);
       const gainAmount = value - invested;
@@ -101,9 +123,6 @@ router.get("/", authenticateToken, async (req: AuthRequest, res) => {
       totalValue += value;
       investedValue += invested;
       allocationTotals[assetClass] += value;
-
-      const createdAt = new Date(r.created_at);
-      if (!earliestDate || createdAt < earliestDate) earliestDate = createdAt;
 
       return {
         id: String(r.id),
@@ -130,16 +149,7 @@ router.get("/", authenticateToken, async (req: AuthRequest, res) => {
     const previousTotalValue = totalValue - todayChangeAmount;
     const todayChangePercent = previousTotalValue > 0 ? (todayChangeAmount / previousTotalValue) * 100 : 0;
 
-    // Simplified annualized return (not true multi-cash-flow XIRR — we don't
-    // track individual transaction dates yet, only the first purchase).
-    let xirr = gainPercent;
-    if (earliestDate && investedValue > 0 && totalValue > 0) {
-      const days = (Date.now() - (earliestDate as Date).getTime()) / (1000 * 60 * 60 * 24);
-      const years = days / 365;
-      if (years > 0.05) {
-        xirr = (Math.pow(totalValue / investedValue, 1 / years) - 1) * 100;
-      }
-    }
+    const xirr = await portfolioXirr(req.userId!, holdingsResult.rows, totalValue);
 
     const allocations = (Object.keys(allocationTotals) as AssetClass[])
       .map((label) => ({
@@ -162,7 +172,7 @@ router.get("/", authenticateToken, async (req: AuthRequest, res) => {
       // A partial sum would understate the day, so any unknown holding makes it unknown.
       todayChange: missingDayChange ? null : Number(todayChangeAmount.toFixed(2)),
       todayChangePercent: missingDayChange ? null : Number(todayChangePercent.toFixed(2)),
-      xirr: Number(xirr.toFixed(2)),
+      xirr: xirr === null ? null : Number(xirr.toFixed(2)),
       totalHoldingsCount: holdings.length,
       holdings: holdingsWithWeights,
       allocations,
