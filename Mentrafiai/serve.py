@@ -521,8 +521,8 @@ class MentraFiAIEngine:
                         else "Hybrid" if cat_key == "hybrid" else "Equity"),
                     subcategory=fund_data.get("subcategory") or display_cat,
                     rating=float(fund_data.get("rating") or 4.0),
-                    oneYearReturn=float(fund_data.get("return_1y") or 0.0),
-                    fiveYearReturn=float(fund_data.get("return_5y") or 0.0),
+                    oneYearReturn=fund_data.get("return_1y"),
+                    fiveYearReturn=fund_data.get("return_5y"),
                     nav=float(fund_data.get("nav") or 0.0),
                     monthlyAmount=amt,
                     allocationPercent=target_pct,
@@ -597,8 +597,8 @@ class MentraFiAIEngine:
             category=fund_data.get("category") or "Equity",
             subcategory=fund_data.get("subcategory") or "Direct-Growth",
             rating=float(fund_data.get("rating") or 4.0),
-            oneYearReturn=float(fund_data.get("return_1y") or 0.0),
-            fiveYearReturn=float(fund_data.get("return_5y") or 0.0),
+            oneYearReturn=fund_data.get("return_1y"),
+            fiveYearReturn=fund_data.get("return_5y"),
             nav=float(fund_data.get("nav") or 0.0),
             monthlyAmount=amt,
             allocationPercent=pct,
@@ -878,7 +878,13 @@ class MentraFiAIEngine:
                     db_funds = [single_f]
 
             if db_funds:
-                fund_cards = [self._fund_dict_to_response(f, amt=None if total_query else int(budget or 5000), pct=int(100 // len(db_funds))) for f in db_funds]
+                # One budget, split across the cards (the first takes the remainder).
+                count, monthly = len(db_funds), int(budget or 5000)
+                fund_cards = [
+                    self._fund_dict_to_response(
+                        f, amt=None if total_query else monthly // count + (monthly % count if i == 0 else 0),
+                        pct=100 // count + (100 % count if i == 0 else 0))
+                    for i, f in enumerate(db_funds)]
                 lines = [
                     f"### 🏆 Top Direct-Growth {kw_name.title()} Mutual Funds\n",
                     f"Based on 3-year returns and fund ratings, here are top-rated schemes in the **{kw_name.title()}** category:\n"
@@ -896,6 +902,11 @@ class MentraFiAIEngine:
                     "⚖️ **Advisory Note:**",
                     "**Direct-Growth plans** are listed first because they carry no distributor commission. Invest through regular monthly SIPs to take advantage of rupee-cost averaging."
                 ])
+                # "What is ELSS / how does 80C work" gets the explanation before the list.
+                if cat_key == "elss" and re.search(r"\bwhat is\b|\bhow does\b|\bexplain\b|80c", clean_lower):
+                    explanation = informational_reply("elss")
+                    if explanation:
+                        lines = [explanation, "ELSS is an equity fund, so its value can fall: it is high risk.\n"] + lines
                 return "\n".join(lines), fund_cards, "CATEGORY_SEARCH", risk
 
         # 4. Informational & Financial Concept Queries (SIP, NAV, ELSS, SWP, LTCG, etc.)

@@ -63,7 +63,8 @@ def is_tax_question(query: str) -> bool:
     """A general "how are gains taxed?" question (one with amounts goes to the calculator)."""
     low = query.lower()
     return (bool(re.search(r"\b(tax|taxed|taxation|ltcg|stcg)\b", low))
-            and bool(re.search(r"\b(gains?|taxed|taxation|redeem\w*|redemption|ltcg|stcg)\b", low))
+            and bool(re.search(r"\b(gains?|taxed|taxation|redeem\w*|redemption|ltcg|stcg|calculated|charged|levied)\b"
+                               r"|\btax on (?:my )?(?:equity|debt|hybrid|mutual)", low))
             and not re.search(r"\b(elss|80c)\b|\d{3,}|\blakh|\bcrore", low))
 
 

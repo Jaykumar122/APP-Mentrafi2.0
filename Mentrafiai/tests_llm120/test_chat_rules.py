@@ -19,6 +19,8 @@ def test_routes():
     assert nav_lookup_name("What is the NAV of HDFC Flexi Cap Fund?") == "HDFC Flexi Cap Fund"
     assert nav_lookup_name("What is the NAV of a mutual fund?") is None
     assert is_tax_question("How are equity mutual fund gains taxed?")
+    assert is_tax_question("How is tax calculated on equity funds")
+    assert not is_tax_question("Which tax saving funds are good?")
     assert not is_tax_question("tax on a gain of 2 lakh")
     assert asks_about_total("How much SIP do I need to reach 1 crore in 15 years?")
     assert not asks_about_total("SIP of 5000 per month")
