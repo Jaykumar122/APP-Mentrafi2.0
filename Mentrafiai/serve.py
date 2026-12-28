@@ -584,7 +584,7 @@ class MentraFiAIEngine:
 
         lines.extend([
             TAX_NOTE,
-            "All recommendations use Direct-Growth plans, which carry no distributor commission."
+            "Direct-Growth plans are preferred: they carry no distributor commission."
         ])
 
         return "\n".join(lines), recommended_funds
@@ -758,7 +758,10 @@ class MentraFiAIEngine:
         if total_query:
             budget = profile.monthly_sip_budget if profile else None
         horizon = parsed.horizon or (profile.investment_horizon if profile else 10)
-        age = (profile.age if (profile and profile.age) else parsed.age)
+        # An age typed in this chat (now, or in an earlier message) beats the saved profile.
+        said = [query] + [t.get("content", "") for t in reversed(history or []) if t.get("role") == "user"]
+        typed_age = next(filter(None, (self.query_parser.extract_age(self.clean_financial_prompt(t)) for t in said)), None)
+        age = typed_age or (profile.age if (profile and profile.age) else parsed.age)
         name = (profile.name if (profile and profile.name) else parsed.name)
         occupation = (profile.occupation if (profile and profile.occupation) else parsed.occupation)
         goal = (profile.investment_goal if (profile and profile.investment_goal) else parsed.goal)
@@ -878,7 +881,7 @@ class MentraFiAIEngine:
                 fund_cards = [self._fund_dict_to_response(f, amt=None if total_query else int(budget or 5000), pct=int(100 // len(db_funds))) for f in db_funds]
                 lines = [
                     f"### 🏆 Top Direct-Growth {kw_name.title()} Mutual Funds\n",
-                    f"Based on 3-year risk-adjusted rolling performance and verified SEBI compliance ratings, here are top-rated schemes in the **{kw_name.title()}** category:\n"
+                    f"Based on 3-year returns and fund ratings, here are top-rated schemes in the **{kw_name.title()}** category:\n"
                 ]
                 for idx, f in enumerate(db_funds, 1):
                     nav_str = f"₹{f['nav']:.2f}" if f.get("nav") else "N/A"
@@ -891,7 +894,7 @@ class MentraFiAIEngine:
 
                 lines.extend([
                     "⚖️ **Advisory Note:**",
-                    "All funds selected strictly utilize **Direct-Growth plans** to eliminate distributor commissions. Invest through regular monthly SIPs to take advantage of rupee-cost averaging."
+                    "**Direct-Growth plans** are listed first because they carry no distributor commission. Invest through regular monthly SIPs to take advantage of rupee-cost averaging."
                 ])
                 return "\n".join(lines), fund_cards, "CATEGORY_SEARCH", risk
 
@@ -962,7 +965,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="MentraFiAI Local Inference Server",
-    description="Triple Neural Network System for Indian Mutual Funds (SEBI Grounded)",
+    description="Triple Neural Network System for Indian Mutual Funds (AMFI data)",
     version="2.0.0",
     lifespan=lifespan
 )
