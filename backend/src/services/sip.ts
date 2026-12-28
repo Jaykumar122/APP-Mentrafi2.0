@@ -28,7 +28,10 @@ function computeNextInstallmentDate(fromDate: Date, installmentDay: number): Dat
   const next = new Date(fromDate);
   next.setHours(0, 0, 0, 0);
   next.setDate(installmentDay);
-  if (next < fromDate) {
+  // Compare whole days: today counts as "on or after today".
+  const startOfDay = new Date(fromDate);
+  startOfDay.setHours(0, 0, 0, 0);
+  if (next < startOfDay) {
     next.setMonth(next.getMonth() + 1);
     next.setDate(installmentDay);
   }
@@ -55,6 +58,21 @@ function toDateString(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${date.getFullYear()}-${month}-${day}`;
+}
+
+// Moves a due date on by a month while that month already has an installment,
+// so resuming or changing the day never charges twice in one month.
+async function skipPaidMonths(sipId: number, date: Date, installmentDay: number): Promise<Date> {
+  let next = date;
+  for (;;) {
+    const paid = await pool.query(
+      `SELECT 1 FROM sip_installments
+       WHERE sip_id = $1 AND date_trunc('month', installment_date) = date_trunc('month', $2::date)`,
+      [sipId, toDateString(next)]
+    );
+    if (paid.rows.length === 0) return next;
+    next = addOneMonth(next, installmentDay);
+  }
 }
 
 function mapRow(row: any): SIPCard {
@@ -175,7 +193,7 @@ export async function resumeSIP(userId: number, sipId: number): Promise<SIPCard 
   if (existing.rows.length === 0) return null;
 
   const day = existing.rows[0].installment_day;
-  const nextDate = computeNextInstallmentDate(new Date(), day);
+  const nextDate = await skipPaidMonths(sipId, computeNextInstallmentDate(new Date(), day), day);
 
   await pool.query(
     `UPDATE sips SET status = 'active', next_installment_date = $1, updated_at = NOW()
@@ -219,6 +237,7 @@ export async function updateSIP(
     if (toDateString(next) < toDateString(new Date())) {
       next = computeNextInstallmentDate(new Date(), row.installment_day);
     }
+    next = await skipPaidMonths(sipId, next, row.installment_day);
     await pool.query(`UPDATE sips SET next_installment_date = $1 WHERE id = $2`, [toDateString(next), sipId]);
   }
 
@@ -246,7 +265,7 @@ export async function cancelSIP(userId: number, sipId: number): Promise<boolean>
 export async function processDueSIPs(): Promise<{ processed: number; failed: number }> {
   const dueResult = await pool.query(
     `SELECT s.id, s.user_id, s.scheme_code, s.monthly_amount, s.installment_day,
-            s.total_installments, s.completed_installments, f.nav
+            s.total_installments, s.completed_installments, s.next_installment_date, f.nav, f.is_active
      FROM sips s
      JOIN funds f ON f.scheme_code = s.scheme_code
      WHERE s.status = 'active' AND s.next_installment_date <= CURRENT_DATE`
@@ -259,7 +278,7 @@ export async function processDueSIPs(): Promise<{ processed: number; failed: num
     const client = await pool.connect();
     try {
       const nav = Number(sip.nav);
-      if (!nav || nav <= 0) {
+      if (!nav || nav <= 0 || sip.is_active === false) {
         failed++;
         continue;
       }
@@ -269,6 +288,16 @@ export async function processDueSIPs(): Promise<{ processed: number; failed: num
       const installmentDate = toDateString(new Date());
 
       await client.query("BEGIN");
+
+      // Lock and re-check: an overlapping run may have charged this SIP already.
+      const stillDue = await client.query(
+        `SELECT 1 FROM sips WHERE id = $1 AND status = 'active' AND next_installment_date <= CURRENT_DATE FOR UPDATE`,
+        [sip.id]
+      );
+      if (stillDue.rows.length === 0) {
+        await client.query("ROLLBACK");
+        continue;
+      }
 
       await client.query(
         `INSERT INTO sip_installments (sip_id, amount, nav, units, installment_date)
@@ -310,7 +339,10 @@ export async function processDueSIPs(): Promise<{ processed: number; failed: num
 
       const newCompleted = sip.completed_installments + 1;
       const isDone = newCompleted >= sip.total_installments;
-      const nextDate = addOneMonth(new Date(), sip.installment_day);
+      // Count from the scheduled date so a late run does not skip a month, and
+      // jump past missed months rather than charging for them one by one.
+      let nextDate = addOneMonth(new Date(sip.next_installment_date), sip.installment_day);
+      while (toDateString(nextDate) <= installmentDate) nextDate = addOneMonth(nextDate, sip.installment_day);
 
       await client.query(
         `UPDATE sips SET

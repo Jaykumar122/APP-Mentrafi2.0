@@ -4,10 +4,16 @@ import { authenticateToken, AuthRequest } from "../middleware/auth";
 import {
   getAIRecommendation,
   getAIRecommendationStream,
+  isMentraFiAIOnline,
   UserProfileContext,
 } from "../services/aiService";
 
 const router = Router();
+
+// GET /api/advisor/status - is the Python engine reachable right now?
+router.get("/status", authenticateToken, async (_req, res) => {
+  res.json({ online: await isMentraFiAIOnline() });
+});
 
 async function getUserProfile(userId?: number, bodyOverrides?: any): Promise<UserProfileContext> {
   if (!userId) {

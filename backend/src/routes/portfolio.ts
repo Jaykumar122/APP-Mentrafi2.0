@@ -18,8 +18,8 @@ function mapAssetClass(category: string | null): AssetClass {
 }
 
 // For each scheme code, look up the latest two distinct NAV dates from
-// nav_history so we can compute a real day-over-day change. Falls back to
-// {latestNav: null, prevNav: null} when history hasn't been synced yet.
+// nav_history so we can compute a real day-over-day change. A scheme with no
+// history is absent from the map; its change is reported as unknown.
 async function getDayChangeMap(schemeCodes: number[]) {
   const map = new Map<number, { latestNav: number | null; prevNav: number | null }>();
   if (schemeCodes.length === 0) return map;
@@ -72,6 +72,7 @@ router.get("/", authenticateToken, async (req: AuthRequest, res) => {
     let totalValue = 0;
     let investedValue = 0;
     let todayChangeAmount = 0;
+    let missingDayChange = false;
     let earliestDate: Date | null = null;
 
     const allocationTotals: Record<AssetClass, number> = { Equity: 0, Debt: 0, Hybrid: 0 };
@@ -86,18 +87,15 @@ router.get("/", authenticateToken, async (req: AuthRequest, res) => {
       const assetClass = mapAssetClass(r.category);
 
       const dayInfo = dayChangeMap.get(r.scheme_code);
-      let dayChangeAmt = 0;
-      let dayChangePct = 0;
+      let dayChangeAmt: number | null = null;
+      let dayChangePct: number | null = null;
       if (dayInfo?.latestNav != null && dayInfo?.prevNav != null && dayInfo.prevNav > 0) {
         dayChangeAmt = units * (dayInfo.latestNav - dayInfo.prevNav);
         dayChangePct = ((dayInfo.latestNav - dayInfo.prevNav) / dayInfo.prevNav) * 100;
-      } else if (r.one_year_return != null) {
-        const annual = Number(r.one_year_return);
-        dayChangePct = Math.max(-2.5, Math.min(2.5, annual / 250));
-        dayChangeAmt = (value * dayChangePct) / 100;
       }
 
-      todayChangeAmount += dayChangeAmt;
+      if (dayChangeAmt === null) missingDayChange = true;
+      else todayChangeAmount += dayChangeAmt;
       totalValue += value;
       investedValue += invested;
       allocationTotals[assetClass] += value;
@@ -118,8 +116,8 @@ router.get("/", authenticateToken, async (req: AuthRequest, res) => {
         investedAmount: Number(invested.toFixed(2)),
         gainAmount: Number(gainAmount.toFixed(2)),
         gainPercent: Number(gainPercent.toFixed(2)),
-        dayChangeAmount: Number(dayChangeAmt.toFixed(2)),
-        dayChangePercent: Number(dayChangePct.toFixed(2)),
+        dayChangeAmount: dayChangeAmt === null ? null : Number(dayChangeAmt.toFixed(2)),
+        dayChangePercent: dayChangePct === null ? null : Number(dayChangePct.toFixed(2)),
         // 1-year return %, used for the badge/color in the holdings list
         change: Number(r.one_year_return ?? 0),
       };
@@ -159,8 +157,9 @@ router.get("/", authenticateToken, async (req: AuthRequest, res) => {
       investedValue: Number(investedValue.toFixed(2)),
       gainValue: Number(gainValue.toFixed(2)),
       gainPercent: Number(gainPercent.toFixed(2)),
-      todayChange: Number(todayChangeAmount.toFixed(2)),
-      todayChangePercent: Number(todayChangePercent.toFixed(2)),
+      // A partial sum would understate the day, so any unknown holding makes it unknown.
+      todayChange: missingDayChange ? null : Number(todayChangeAmount.toFixed(2)),
+      todayChangePercent: missingDayChange ? null : Number(todayChangePercent.toFixed(2)),
       xirr: Number(xirr.toFixed(2)),
       totalHoldingsCount: holdings.length,
       holdings: holdingsWithWeights,
@@ -189,7 +188,7 @@ router.post("/invest", authenticateToken, async (req: AuthRequest, res) => {
     }
 
     const fundResult = await pool.query(
-      `SELECT scheme_code, nav, name FROM funds WHERE scheme_code = $1`,
+      `SELECT scheme_code, nav, name, is_active FROM funds WHERE scheme_code = $1`,
       [schemeCode]
     );
     if (fundResult.rows.length === 0) {
@@ -197,6 +196,9 @@ router.post("/invest", authenticateToken, async (req: AuthRequest, res) => {
     }
 
     const fund = fundResult.rows[0];
+    if (fund.is_active === false) {
+      return res.status(400).json({ error: "This fund is no longer active and cannot be bought" });
+    }
     const nav = Number(fund.nav);
     if (!nav || nav <= 0) {
       return res.status(400).json({ error: "Fund NAV unavailable, try again later" });
@@ -391,7 +393,7 @@ router.post("/switch", authenticateToken, async (req: AuthRequest, res) => {
 
     // 2. Fetch source & target fund info and live NAVs
     const fundsResult = await client.query(
-      `SELECT scheme_code, nav, name FROM funds WHERE scheme_code IN ($1, $2)`,
+      `SELECT scheme_code, nav, name, is_active FROM funds WHERE scheme_code IN ($1, $2)`,
       [sourceSchemeCode, targetSchemeCode]
     );
 
@@ -405,6 +407,12 @@ router.post("/switch", authenticateToken, async (req: AuthRequest, res) => {
     if (!targetFund) {
       await client.query("ROLLBACK");
       return res.status(404).json({ error: "Target fund not found in database" });
+    }
+
+    // Switching out of an inactive fund stays allowed; switching into one does not.
+    if (targetFund.is_active === false) {
+      await client.query("ROLLBACK");
+      return res.status(400).json({ error: "The target fund is no longer active" });
     }
 
     const sourceNav = Number(sourceFund.nav || sourceHolding.avg_purchase_nav || 0);

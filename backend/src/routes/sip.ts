@@ -55,9 +55,12 @@ router.post("/", authenticateToken, async (req: AuthRequest, res) => {
       return res.status(400).json({ error: "schemeCode and a positive monthlyAmount are required" });
     }
 
-    const fundResult = await pool.query(`SELECT scheme_code, nav FROM funds WHERE scheme_code = $1`, [schemeCode]);
+    const fundResult = await pool.query(`SELECT scheme_code, nav, is_active FROM funds WHERE scheme_code = $1`, [schemeCode]);
     if (fundResult.rows.length === 0) {
       return res.status(404).json({ error: "Fund not found" });
+    }
+    if (fundResult.rows[0].is_active === false) {
+      return res.status(400).json({ error: "This fund is no longer active" });
     }
     // Same guard as POST /api/portfolio/invest: a mandate on a fund with no NAV
     // can never buy units, so every installment would fail silently forever.
