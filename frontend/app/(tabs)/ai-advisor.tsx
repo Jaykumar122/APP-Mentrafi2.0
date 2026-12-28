@@ -432,6 +432,16 @@ export default function AIAdvisorScreen() {
   }, [prompt]);
   const [isTyping, setIsTyping] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+const [engineOnline, setEngineOnline] = useState<boolean | null>(null);
+
+// Ask on open and again after each message, so the header follows the real engine state.
+useEffect(() => {
+  AsyncStorage.getItem("userToken")
+    .then((token) => fetch(`${API_URL}/api/advisor/status`, { headers: { Authorization: `Bearer ${token}` } }))
+    .then((res) => res.json())
+    .then((data) => setEngineOnline(data?.online === true))
+    .catch(() => setEngineOnline(false));
+}, [messages.length]);
   const [userProfile, setUserProfile] = useState<{
     name?: string;
     age?: number;
@@ -853,9 +863,9 @@ export default function AIAdvisorScreen() {
               MentraFi AI Advisor
             </Text>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 5, marginTop: 2 }}>
-              <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: GREEN }} />
-              <Text style={{ color: "#34d399", fontSize: 10.5, fontWeight: "600" }}>
-                Neural Engine Online (SEBI Reg.)
+              <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: engineOnline ? GREEN : "#f87171" }} />
+              <Text style={{ color: engineOnline ? "#34d399" : "#f87171", fontSize: 10.5, fontWeight: "600" }}>
+                {engineOnline === null ? "Checking engine..." : engineOnline ? "Neural Engine Online (SEBI Reg.)" : "Neural Engine Offline"}
               </Text>
             </View>
           </View>

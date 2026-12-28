@@ -82,8 +82,8 @@ type PortfolioData = {
   investedValue: number;
   gainValue: number;
   gainPercent: number;
-  todayChange: number;
-  todayChangePercent: number;
+  todayChange: number | null; // null: no daily NAV history to compare
+  todayChangePercent: number | null;
   xirr: number;
   totalHoldingsCount?: number;
   holdings: Holding[];
@@ -262,6 +262,7 @@ export default function PortfolioScreen() {
   const todayChangePercent = portfolio?.todayChangePercent ?? 0;
   const xirr = portfolio?.xirr ?? 0;
 
+  const hasTodayChange = portfolio?.todayChange != null;
   const isTodayPositive = todayChangePercent >= 0;
   const isGainPositive = gainValue >= 0;
 
@@ -591,12 +592,13 @@ export default function PortfolioScreen() {
                         fontWeight: "700",
                       }}
                     >
-                      {isTodayPositive ? "+" : ""}
-                      {todayChangePercent.toFixed(2)}% today
+                      {hasTodayChange
+                        ? `${isTodayPositive ? "+" : ""}${todayChangePercent.toFixed(2)}% today`
+                        : "Today's change not available"}
                     </Text>
                   </View>
                   <Text style={{ color: C.textFaint, fontSize: 12, fontWeight: "500" }}>
-                    {showBalance
+                    {showBalance && hasTodayChange
                       ? `${isTodayPositive ? "+" : "-"}₹${Math.abs(todayChange).toFixed(2)}`
                       : "••••"}
                   </Text>

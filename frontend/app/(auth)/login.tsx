@@ -32,6 +32,7 @@ import Animated, {
   LinearTransition,
 } from "react-native-reanimated";
 import { API_URL } from "../../utils/api";
+import { showAlert } from "../../utils/alert";
 import { AnimatedTabToggle, AuthTab } from "../../components/AnimatedTabToggle";
 
 let Haptics: any = null;
@@ -815,6 +816,9 @@ export function AuthScreen({ initialMode = "login" }: { initialMode?: AuthTab })
                     <TouchableOpacity
                       key={label}
                       activeOpacity={0.8}
+                      onPress={() =>
+                        showAlert(`${label} sign-in`, `${label} sign-in is not available yet. Please use your email and password.`)
+                      }
                       style={{
                         flex: 1,
                         height: 46,

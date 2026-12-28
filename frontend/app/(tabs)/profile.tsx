@@ -49,7 +49,6 @@ import {
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Dimensions,
   Image,
   KeyboardAvoidingView,
@@ -72,6 +71,7 @@ import Animated, {
 import * as ImageManipulator from "expo-image-manipulator";
 import Svg, { Defs, LinearGradient as SvgGrad, Path, Stop } from "react-native-svg";
 import { API_URL } from "../../utils/api";
+import { showAlert } from "../../utils/alert";
 import { AuthBackground, C, depthShadow } from "../(auth)/login";
 import BottomNav from "./BottomNav";
 import { notifyProfileUpdated, subscribeProfileUpdates } from "../../utils/profileEvents";
@@ -433,7 +433,7 @@ export default function ProfileScreen() {
     setShowAvatarOptions(false);
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      Alert.alert("Permission needed", "Please allow photo library access to change your profile picture.");
+      showAlert("Permission needed", "Please allow photo library access to change your profile picture.");
       return;
     }
 
@@ -453,7 +453,7 @@ export default function ProfileScreen() {
     setShowAvatarOptions(false);
     const permission = await ImagePicker.requestCameraPermissionsAsync();
     if (!permission.granted) {
-      Alert.alert("Permission needed", "Please allow camera access to take a profile picture.");
+      showAlert("Permission needed", "Please allow camera access to take a profile picture.");
       return;
     }
 
@@ -533,7 +533,7 @@ export default function ProfileScreen() {
       setPendingAvatar(null);
     } catch (err) {
       console.error("Avatar upload error:", err);
-      Alert.alert("Upload failed", "Couldn't update your profile picture. Try again.");
+      showAlert("Upload failed", "Couldn't update your profile picture. Try again.");
     } finally {
       setUploadingAvatar(false);
     }
@@ -669,7 +669,7 @@ export default function ProfileScreen() {
   }
 
   const handleLogout = () => {
-    Alert.alert("Log Out", "Are you sure you want to log out of your Mentrafi account?", [
+    showAlert("Log Out", "Are you sure you want to log out of your Mentrafi account?", [
       { text: "Cancel", style: "cancel" },
       {
         text: "Log Out",
@@ -1645,10 +1645,10 @@ export default function ProfileScreen() {
                   {
                     icon: FileText,
                     title: "Tax Statement & Capital Gains",
-                    subtitle: "Download CAS & FY 2025-26 80C slips",
-                    badge: "PDF",
+                    subtitle: "Not available yet",
+                    badge: "Soon",
                     color: CYAN,
-                    onPress: () => Alert.alert("Tax Statements", "Your Consolidated Account Statement (CAS) has been prepared and sent to your registered email."),
+                    onPress: () => showAlert("Tax Statements", "Tax statements are not available yet."),
                   },
                   {
                     icon: ShieldCheck,
@@ -1656,7 +1656,7 @@ export default function ProfileScreen() {
                     subtitle: "SEBI Registered Direct Mutual Funds",
                     badge: "Protected",
                     color: VIOLET,
-                    onPress: () => Alert.alert("Security Certified", "Your account is secured with 256-bit TLS bank encryption and SEBI direct execution protocols."),
+                    onPress: () => showAlert("Security Certified", "Your account is secured with 256-bit TLS bank encryption and SEBI direct execution protocols."),
                   },
                   {
                     icon: HelpCircle,

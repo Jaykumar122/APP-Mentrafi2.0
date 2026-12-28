@@ -62,6 +62,7 @@ type Holding = {
   units: number;
   value: number;
   change: number; // 1Y return %
+  gainPercent: number;
 };
 
 type MarketFund = {
@@ -81,8 +82,8 @@ type PortfolioSummary = {
   investedValue: number;
   gainValue: number;
   gainPercent: number;
-  todayChange: number;
-  todayChangePercent: number;
+  todayChange: number | null; // null: no daily NAV history to compare
+  todayChangePercent: number | null;
   xirr: number;
   holdings: Holding[];
 };
@@ -343,6 +344,7 @@ export default function HomeScreen() {
   const gainPercentValue = `${gainSign}${Math.abs(gainPctNum).toFixed(1)}%`;
   const xirrValue = `${(portfolio?.xirr ?? 0).toFixed(1)}%`;
   const holdings = (portfolio?.holdings ?? []).slice(0, 5);
+  const hasTodayChange = portfolio?.todayChange != null;
   const isTodayPositive = todayChangePercent >= 0;
 
   const tabs = [
@@ -631,13 +633,15 @@ export default function HomeScreen() {
                         fontWeight: "700",
                       }}
                     >
-                      {isTodayPositive ? "+" : ""}
-                      {todayChangePercent}% today
+                      {hasTodayChange && isTodayPositive ? "+" : ""}
+                      {hasTodayChange ? `${todayChangePercent}% today` : "Today's change not available"}
                     </Text>
                   </View>
 
                   <Text style={{ color: C.textFaint, fontSize: 12 }}>
-                    {isTodayPositive ? "+" : "-"}₹{Math.abs(todayChange).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                    {hasTodayChange
+                      ? `${isTodayPositive ? "+" : "-"}₹${Math.abs(todayChange).toLocaleString("en-IN", { minimumFractionDigits: 2 })}`
+                      : ""}
                   </Text>
                 </View>
               </View>
@@ -1087,7 +1091,8 @@ export default function HomeScreen() {
               ) : null}
 
               {holdings.map((fund, index) => {
-                const positive = fund.change >= 0;
+                // The holding's own gain since purchase, not the fund's 1-year return.
+                const positive = fund.gainPercent >= 0;
                 return (
                   <TouchableOpacity
                     key={fund.id}
@@ -1154,7 +1159,7 @@ export default function HomeScreen() {
                       </Text>
                       <Text style={{ color: positive ? GREEN : RED, fontSize: 11, fontWeight: "700" }}>
                         {positive ? "+" : ""}
-                        {Number(fund.change || 0).toFixed(1)}%
+                        {Number(fund.gainPercent || 0).toFixed(1)}%
                       </Text>
                     </View>
 
