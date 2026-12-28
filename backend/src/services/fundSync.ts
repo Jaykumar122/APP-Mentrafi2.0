@@ -2,6 +2,7 @@
 import pool from "../config/db";
 import { classifyFund } from "./fundCategory";
 import { cleanNavHistory, computeTrailingReturns } from "./fundReturns";
+import { recordNavHistory } from "./navHistory";
 
 const MFAPI_BASE = "https://api.mfapi.in/mf";
 
@@ -77,6 +78,8 @@ function extractLaunchDate(navHistory: { date: string; nav: string }[]): string 
   return toPostgresDate(earliest.date);
 }
 
+export class FundNotFoundError extends Error {}
+
 export async function syncScheme(schemeCode: number) {
   const json = await mfapiGetJson(`/${schemeCode}`);
   if (!json) throw new Error(`MFapi fetch failed for ${schemeCode}`);
@@ -86,7 +89,7 @@ export async function syncScheme(schemeCode: number) {
   // funds for any code asked about, and that row then satisfied the "does this
   // fund exist?" check in the SIP and invest routes.
   const name: string = String(json.meta?.scheme_name ?? "").trim();
-  if (!name) throw new Error(`MFapi has no scheme named for ${schemeCode}`);
+  if (!name) throw new FundNotFoundError(`MFapi has no scheme named for ${schemeCode}`);
 
   const fundHouse: string | null = json.meta?.fund_house ?? null;
   const navHistory = json.data ?? [];
@@ -111,6 +114,13 @@ export async function syncScheme(schemeCode: number) {
        fund_house = EXCLUDED.fund_house, launch_date = EXCLUDED.launch_date,
        updated_at = NOW()`,
     [schemeCode, name, category, subcategory, latestNav, latestDate, returns.return1y, planType, optionType, fundHouse, launchDate]
+  );
+
+  // Only the latest few days: the full series of ~38,000 schemes would be millions of rows.
+  await recordNavHistory(
+    navHistory.slice(0, 5).map((h: { date: string; nav: string }) => ({
+      schemeCode, nav: parseFloat(h.nav), navDate: toPostgresDate(h.date),
+    }))
   );
 
   await pool.query(
@@ -246,6 +256,7 @@ export async function syncAllFundsFast() {
              updated_at = NOW()`,
           queryValues
         );
+        await recordNavHistory(validRows);
       }
 
       done += batch.length;
@@ -277,6 +288,7 @@ export async function syncAllFundsFast() {
             [row.schemeCode, row.name, row.nav, row.navDate, classifyFund(row.name).category,
              classifyFund(row.name).subcategory, row.planType, row.optionType]
           );
+          await recordNavHistory([row]);
         }
 
         results.forEach((r, idx) => {

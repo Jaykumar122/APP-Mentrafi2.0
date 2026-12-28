@@ -30,6 +30,8 @@ async function getDayChangeMap(schemeCodes: number[]) {
               ROW_NUMBER() OVER (PARTITION BY scheme_code ORDER BY nav_date DESC) AS rn
        FROM nav_history
        WHERE scheme_code = ANY($1::int[])
+         -- an old pair of NAVs is not "today's" change
+         AND nav_date >= CURRENT_DATE - 7
      )
      SELECT scheme_code,
             MAX(CASE WHEN rn = 1 THEN nav END) AS latest_nav,

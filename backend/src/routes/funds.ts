@@ -1,7 +1,7 @@
 import { Router } from "express";
 import pool from "../config/db";
 import { authenticateToken } from "../middleware/auth";
-import { syncScheme, seedStarterFunds, syncAllFunds, syncAllFundsFast, isSyncRunning } from "../services/fundSync";
+import { syncScheme, seedStarterFunds, syncAllFunds, syncAllFundsFast, isSyncRunning, FundNotFoundError } from "../services/fundSync";
 import { syncFromAmfiOfficial, isAmfiSyncRunning } from "../services/amfiSync";
 import { cleanNavHistory, indexOnOrBefore, monthsBefore } from "../services/fundReturns";
 
@@ -336,6 +336,9 @@ router.post("/sync/:schemeCode", authenticateToken, async (req, res) => {
     await syncScheme(schemeCode);
     res.json({ success: true });
   } catch (err) {
+    if (err instanceof FundNotFoundError) {
+      return res.status(404).json({ error: "Fund not found" });
+    }
     console.error(err);
     res.status(500).json({ error: "Sync failed" });
   }

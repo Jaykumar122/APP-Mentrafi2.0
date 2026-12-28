@@ -1,6 +1,7 @@
 // src/services/amfiSync.ts
 import pool from "../config/db";
 import { classifyFund } from "./fundCategory";
+import { recordNavHistory } from "./navHistory";
 
 const AMFI_NAV_URL = "https://www.amfiindia.com/spages/NAVAll.txt";
 
@@ -212,6 +213,7 @@ export async function syncFromAmfiOfficial(): Promise<{
         isActives,
         timestamps,
       ]);
+      await recordNavHistory(chunk);
 
       upserted += chunk.length;
       if (upserted % 3000 === 0 || upserted === uniqueSchemes.length) {

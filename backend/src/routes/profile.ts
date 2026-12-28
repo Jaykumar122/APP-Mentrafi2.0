@@ -221,6 +221,11 @@ router.patch("/", authenticateToken, async (req: AuthRequest, res) => {
       return res.status(400).json({ error: "Risk appetite must be 'Low', 'Moderate', or 'High'" });
     }
 
+    // Indian mobile number, the same rule as the app's forms
+    if (phone && (typeof phone !== "string" || !/^(\+91[\s-]?)?[6-9]\d{9}$/.test(phone.trim()))) {
+      return res.status(400).json({ error: "Please enter a valid 10-digit Indian mobile number (starts with 6-9)." });
+    }
+
     // Enforce unique phone number across accounts
     if (phone && typeof phone === "string" && phone.trim()) {
       const cleanPhone = phone.trim();
