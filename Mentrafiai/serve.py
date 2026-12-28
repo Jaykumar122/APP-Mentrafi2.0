@@ -135,6 +135,10 @@ def grounded_profile(*, name=None, age=None, occupation=None, goal=None,
     if horizon:
         profile["horizon"] = _fmt_years(float(horizon))
     return profile
+from inference.chat_rules import (
+    asks_about_total, follow_up_query, is_tax_question, nav_lookup_name,
+    small_talk_reply, stated_risk, trim_unfinished,
+)
 from inference.generate import (
     is_greeting,
     handle_greeting,
@@ -338,7 +342,12 @@ class MentraFiAIEngine:
 
         # ── 1. Determine Asset Allocation Matrix by Risk, Goal & Occupation ──
         # Strict Risk Profile Guardrail: Low Risk investors must never receive aggressive equity
-        if "conservative" in risk_lower or "low" in risk_lower:
+        if horizon < 3:
+            strategy_title = "Short Horizon: Capital Preservation (Debt Only)"
+            splits = [("Short Duration Debt", "debt", 100)]
+            cagr = 7.0
+            special_notes.append(" **Short Horizon:** Money needed within 3 years stays out of equity.")
+        elif "conservative" in risk_lower or "low" in risk_lower or horizon == 3:
             strategy_title = "Conservative Capital Preservation & Low Volatility"
             splits = [
                 ("Conservative Hybrid Fund", "conservative_hybrid", 55),
@@ -346,7 +355,7 @@ class MentraFiAIEngine:
                 ("Large Cap Bluechip Anchor", "large_cap", 10),
             ]
             cagr = 8.2
-            special_notes.append("• **Fiduciary Risk Shield:** Pure high-volatility equities (Flexi Cap, Mid Cap, Small Cap) are excluded to respect your Low Risk profile.")
+            special_notes.append("• **Fiduciary Risk Shield:** Pure high-volatility equities (Flexi Cap, Mid Cap, Small Cap) are excluded for a low-risk or 3-year plan.")
             special_notes.append("• **Capital Stability:** 90% allocated to conservative hybrid and AAA corporate debt ensures steady compounding above inflation without capital stress.")
         elif "tax" in goal_lower or "80c" in goal_lower or "elss" in goal_lower:
             strategy_title = "Tax-Saving Wealth Accumulator (Section 80C + High Growth)"
@@ -531,46 +540,8 @@ class MentraFiAIEngine:
         step_up_corpus = step["corpus"]
         total_step_invested = step["invested"]
 
-        # ── 4. Network 3 (llm120): explain the plan from the verified context ──
-        if self.llm is not None and question:
-            ctx = GroundedContext(
-                intent="PORTFOLIO_RECOMMENDATION",
-                risk=normalize_risk(risk),
-                profile=grounded_profile(name=name, age=age, occupation=occupation, goal=goal,
-                                         monthly_budget=budget, horizon=horizon),
-                calculations={
-                    "months": str(fixed["months"]), "total invested": fixed["invested_fmt"],
-                    "projected corpus": fixed["corpus_fmt"], "estimated gain": fixed["gain_fmt"],
-                    "value in today's money": fixed["real_corpus_fmt"],
-                    "with 10% yearly step-up": step["corpus_fmt"],
-                },
-                assumptions=[f"blended return {cagr:g}% a year", "start-of-month installments", "6% inflation"],
-            )
-            funds_in_context: List[Dict[str, Any]] = []
-            for display_cat, _, amt, pct, fund in allocs:
-                index = None
-                if fund:
-                    funds_in_context.append(fund)
-                    index = len(funds_in_context)
-                ctx.allocation.append(Allocation(display_cat, format_inr_exact(amt), f"{pct}%", index))
-            ctx.funds = [fund_fact_from_row(f) for f in funds_in_context]
-            nav_dates = [str(f["nav_date"]) for f in funds_in_context if f.get("nav_date")]
-            ctx.data_as_of = max(nav_dates) if nav_dates else None
-            any_equity = any(cat not in ("debt", "conservative_hybrid") for _, cat, _, _, _ in allocs)
-            ctx.tax_notes = [TAX_EQUITY if any_equity else TAX_DEBT, TAX_AS_OF]
-            if horizon < 3:
-                ctx.notes.append("Horizon under 3 years, so no equity.")
-            anchors = [f.name for f in ctx.funds] or [ctx.profile["monthly_budget"].replace("₹", "Rs ")]
-            narrative = self.grounded_llm_reply(
-                question, ctx, history, must_mention=anchors,
-                required=[format_inr_exact(float(budget)), fixed["corpus_fmt"], fixed["invested_fmt"]])
-            if narrative:
-                summary = [narrative, "", f"### 🎯 Allocation: **{strategy_title}**"]
-                for display_cat, _, amt, pct, fund in allocs:
-                    summary.append(f"• **{display_cat} ({pct}% — ₹{amt:,.0f}/mo):** "
-                                   + (fund["name"] if fund else "no verified scheme found"))
-                summary += ["", DISCLAIMER]
-                return "\n".join(summary), recommended_funds
+        # Network 3 does not write this plan: it put one fund's NAV and returns on
+        # another fund's name, which no text check catches reliably.
 
         greeting = f"Hello {name}!" if name else "Welcome to your personalized wealth strategy!"
         profile_pills = []
@@ -618,7 +589,7 @@ class MentraFiAIEngine:
 
         return "\n".join(lines), recommended_funds
 
-    def _fund_dict_to_response(self, fund_data: Dict[str, Any], amt: int = 5000, pct: int = 100) -> FundCardResponse:
+    def _fund_dict_to_response(self, fund_data: Dict[str, Any], amt: Optional[int] = 5000, pct: int = 100) -> FundCardResponse:
         return FundCardResponse(
             id=str(fund_data["scheme_code"]),
             schemeCode=fund_data["scheme_code"],
@@ -680,7 +651,7 @@ class MentraFiAIEngine:
             return None
         text = text.strip()
         if result.finish_reason == "length" and "." in text:
-            text = text[:text.rfind(".") + 1]  # drop an unfinished last sentence
+            text = trim_unfinished(text)
         if len(text) < 20:
             return None
         leaked = ungrounded_numbers(text, *(m["content"] for m in messages))
@@ -688,6 +659,8 @@ class MentraFiAIEngine:
             logger.warning("Network 3 reply rejected; numbers not in verified context: %s | reply: %.400s",
                            sorted(leaked), text)
             return None
+        if "VERIFIED CONTEXT" in text or "END OF CONTEXT" in text:
+            return None  # the model echoed the prompt markers
         text = polish_reply(text, question, history)
         problems = reply_problems(text, messages[0]["content"], [to_model_text(item) for item in required or []])
         if problems:
@@ -772,12 +745,18 @@ class MentraFiAIEngine:
         clean = self.clean_financial_prompt(query)
         parsed = self.query_parser.parse(query)
         intent = parsed.intent
-        risk = (profile.risk_appetite if profile and profile.risk_appetite else parsed.risk) or "MODERATE"
+        # A risk level the user typed wins over the saved profile.
+        risk = (stated_risk(query, history)
+                or (profile.risk_appetite if profile and profile.risk_appetite else parsed.risk) or "MODERATE")
         # Network 2 can miss phrasings like "for 5000 a month"; the math engine's amount
         # parser is the fallback (monthly amounts only, so a target corpus is not a budget).
         monthly_amounts = [a["amount"] for a in extract_amounts(query) if a["monthly"]]
         budget = (parsed.amount or (monthly_amounts[0] if monthly_amounts else None)
                   or (profile.monthly_sip_budget if profile else None))
+        # A lump sum or target amount must never be shown as a monthly instalment.
+        total_query = not monthly_amounts and asks_about_total(query)
+        if total_query:
+            budget = profile.monthly_sip_budget if profile else None
         horizon = parsed.horizon or (profile.investment_horizon if profile else 10)
         age = (profile.age if (profile and profile.age) else parsed.age)
         name = (profile.name if (profile and profile.name) else parsed.name)
@@ -790,7 +769,7 @@ class MentraFiAIEngine:
                 prev_text = turn.get("content", "")
                 if turn.get("role") == "user" and prev_text:
                     prev_parsed = self.query_parser.parse(prev_text)
-                    if not budget and prev_parsed.amount:
+                    if not budget and not total_query and prev_parsed.amount:
                         budget = prev_parsed.amount
                     if not age and prev_parsed.age:
                         age = prev_parsed.age
@@ -807,6 +786,24 @@ class MentraFiAIEngine:
         has_fund_keywords = any(w in clean_lower for w in [
             "fund", "funds", "sip", "cap", "elss", "nav", "portfolio", "invest", "lumpsum", "debt", "equity", "hybrid", "tax", "recommend", "suggest", "best"
         ])
+
+        small_talk = small_talk_reply(query, name)
+        if small_talk:
+            return small_talk, [], "GREETING", risk
+        rewritten = follow_up_query(query, history)
+        if rewritten:
+            return self.process_query(rewritten, profile)
+        scheme = nav_lookup_name(query)
+        if scheme and self.db and self.db.is_connected:
+            found = [f for f in self.db.search_funds(scheme, limit=3) if f.get("nav")]
+            if found:
+                lines = [f"Latest stored NAV for schemes matching \"{scheme}\":"]
+                lines += [f"- {f['name']}: Rs {float(f['nav']):,.4f}" for f in found]
+                return "\n".join(lines), [], "NAV_LOOKUP", risk
+            return (f"I found no active scheme matching \"{scheme}\". Please check the exact scheme name.",
+                    [], "NAV_LOOKUP", risk)
+        if is_tax_question(query):
+            return TAX_NOTE.replace(" and is **not deducted** from the corpus above", ""), [], "TAX", risk
 
         # 1. Greetings: Only trigger if genuine greeting and NOT discussing funds/investing
         is_pure_greeting = (is_greeting(clean) or is_greeting(query) or intent == "GREETING") and not has_fund_keywords
@@ -839,14 +836,15 @@ class MentraFiAIEngine:
                 if is_low_risk:
                     suitable_funds = self.db.get_suitable_low_risk_funds(limit=2)
                     for f in suitable_funds:
-                        rec_amt = int(round((budget or 5000) / max(1, len(suitable_funds))))
+                        rec_amt = None if total_query else int(round((budget or 5000) / max(1, len(suitable_funds))))
                         rec_pct = int(round(100 / max(1, len(suitable_funds))))
                         recommended_funds.append(self._fund_dict_to_response(f, amt=rec_amt, pct=rec_pct))
                 else:
                     cat_choice = "flexi_cap" if (horizon and horizon >= 7) else "hybrid"
                     top_fund = self.db.get_top_fund(cat_choice)
                     if top_fund:
-                        recommended_funds.append(self._fund_dict_to_response(top_fund, amt=int(budget or 5000), pct=100))
+                        recommended_funds.append(self._fund_dict_to_response(
+                            top_fund, amt=None if total_query else int(budget or 5000), pct=100))
             return calc_reply, recommended_funds, "CALCULATION", risk
 
         # 3. Dedicated Fund Category & Keyword Search (Real Database Schemes)
@@ -877,7 +875,7 @@ class MentraFiAIEngine:
                     db_funds = [single_f]
 
             if db_funds:
-                fund_cards = [self._fund_dict_to_response(f, amt=int(budget or 5000), pct=int(100 // len(db_funds))) for f in db_funds]
+                fund_cards = [self._fund_dict_to_response(f, amt=None if total_query else int(budget or 5000), pct=int(100 // len(db_funds))) for f in db_funds]
                 lines = [
                     f"### 🏆 Top Direct-Growth {kw_name.title()} Mutual Funds\n",
                     f"Based on 3-year risk-adjusted rolling performance and verified SEBI compliance ratings, here are top-rated schemes in the **{kw_name.title()}** category:\n"
