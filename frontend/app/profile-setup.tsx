@@ -504,8 +504,6 @@ export default function ProfileSetup() {
                 </Text>
               </View>
 
-              <ErrorBanner message={error} />
-
               {/* ─────────────────────────────────────────────────────────── */}
               {/* 1. PHONE NUMBER */}
               {/* ─────────────────────────────────────────────────────────── */}
@@ -987,6 +985,7 @@ export default function ProfileSetup() {
               {/* ─────────────────────────────────────────────────────────── */}
               {/* SUBMIT BUTTON */}
               {/* ─────────────────────────────────────────────────────────── */}
+              <ErrorBanner message={error} />
               <TouchableOpacity
                 onPress={handleSubmit}
                 activeOpacity={0.88}

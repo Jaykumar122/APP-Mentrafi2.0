@@ -43,6 +43,7 @@ import {
   C,
   depthShadow,
 } from "../(auth)/login";
+import { showAlert } from "../../utils/alert";
 import { computeSip } from "../../utils/sipMath";
 
 // Example on the calculator card, computed by the same engine as the calculator.
@@ -496,6 +497,9 @@ export default function HomeScreen() {
               </View>
 
               <TouchableOpacity
+                onPress={() => showAlert("Notifications", "No notifications. Alerts are not available yet.")}
+                accessibilityRole="button"
+                accessibilityLabel="Notifications"
                 activeOpacity={0.8}
                 style={{
                   width: 38,
@@ -509,17 +513,6 @@ export default function HomeScreen() {
                 }}
               >
                 <Bell size={17} color="#fff" />
-                <View
-                  style={{
-                    position: "absolute",
-                    top: 8,
-                    right: 9,
-                    width: 7,
-                    height: 7,
-                    borderRadius: 3.5,
-                    backgroundColor: C.pink,
-                  }}
-                />
               </TouchableOpacity>
             </View>
           </View>
