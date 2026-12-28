@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
-import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck, User } from "lucide-react-native";
+import { AlertCircle, ArrowRight, Check, Eye, EyeOff, Lock, Mail, ShieldCheck, User } from "lucide-react-native";
 import Svg, {
   Circle,
   Defs,
@@ -34,6 +34,7 @@ import Animated, {
 import { API_URL } from "../../utils/api";
 import { showAlert } from "../../utils/alert";
 import { AnimatedTabToggle, AuthTab } from "../../components/AnimatedTabToggle";
+import { getPasswordRuleChecks, validateStrongPassword } from "../../utils/passwordValidation";
 
 let Haptics: any = null;
 try {
@@ -365,8 +366,12 @@ export function AuthScreen({ initialMode = "login" }: { initialMode?: AuthTab })
       setError("Please enter a password.");
       return false;
     }
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters long.");
+    const passwordError = validateStrongPassword(password, {
+      name: fullName,
+      email: cleanEmail,
+    });
+    if (passwordError) {
+      setError(passwordError);
       return false;
     }
     if (confirmPassword !== password) {
@@ -699,13 +704,71 @@ export function AuthScreen({ initialMode = "login" }: { initialMode?: AuthTab })
                 <Animated.View layout={LinearTransition.springify().damping(18).stiffness(180)}>
                   <FieldInput
                     icon={<Lock size={18} color={mode === "login" ? C.emerald : C.violet} />}
-                    placeholder="Password (min. 8 characters)"
+                    placeholder={
+                      mode === "signup"
+                        ? "Strong password (min. 8 chars)"
+                        : "Password (min. 8 characters)"
+                    }
                     value={password}
                     onChangeText={setPassword}
                     secure={hidePassword}
                     toggleSecure={() => setHidePassword((v) => !v)}
                   />
                 </Animated.View>
+
+                {/* Live Password Strength Rules (Signup Only) */}
+                {mode === "signup" && (
+                  <Animated.View
+                    key="password-rules"
+                    entering={FadeInDown.duration(220)}
+                    exiting={FadeOutUp.duration(150)}
+                    layout={LinearTransition.springify().damping(18).stiffness(180)}
+                    style={{
+                      flexDirection: "row",
+                      flexWrap: "wrap",
+                      gap: 8,
+                      marginTop: -4,
+                      marginBottom: 14,
+                      paddingHorizontal: 4,
+                    }}
+                  >
+                    {getPasswordRuleChecks(password, { name: fullName, email }).map((rule) => (
+                      <View
+                        key={rule.id}
+                        style={{
+                          flexDirection: "row",
+                          alignItems: "center",
+                          gap: 5,
+                          paddingHorizontal: 9,
+                          paddingVertical: 4,
+                          borderRadius: 10,
+                          backgroundColor: rule.passed
+                            ? "rgba(16, 185, 129, 0.14)"
+                            : "rgba(255, 255, 255, 0.04)",
+                          borderWidth: 1,
+                          borderColor: rule.passed
+                            ? "rgba(74, 222, 128, 0.35)"
+                            : "rgba(255, 255, 255, 0.08)",
+                        }}
+                      >
+                        <Check
+                          size={11}
+                          color={rule.passed ? "#4ade80" : C.textFaint}
+                          strokeWidth={2.5}
+                        />
+                        <Text
+                          style={{
+                            color: rule.passed ? "#4ade80" : C.textMuted,
+                            fontSize: 11,
+                            fontWeight: rule.passed ? "600" : "500",
+                          }}
+                        >
+                          {rule.label}
+                        </Text>
+                      </View>
+                    ))}
+                  </Animated.View>
+                )}
 
                 {/* Confirm Password Input (Signup Only) */}
                 {mode === "signup" && (
@@ -717,7 +780,7 @@ export function AuthScreen({ initialMode = "login" }: { initialMode?: AuthTab })
                   >
                     <FieldInput
                       icon={<Lock size={18} color={C.cyan} />}
-                      placeholder="Confirm password (min. 8 characters)"
+                      placeholder="Confirm strong password"
                       value={confirmPassword}
                       onChangeText={setConfirmPassword}
                       secure={hideConfirmPassword}

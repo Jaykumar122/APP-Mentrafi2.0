@@ -3,13 +3,14 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import pool from "../config/db";
 import { getJwtSecret } from "../middleware/auth";
+import { validateStrongPassword } from "../utils/passwordValidation";
 
 const router = Router();
 
 // Strict email format validator (no phone numbers)
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// SIGNUP (Email only, strict 8-char password)
+// SIGNUP (Email only, strong unique 8+ char password)
 router.post("/signup", async (req: Request, res: Response) => {
   const client = await pool.connect();
   try {
@@ -30,8 +31,12 @@ router.post("/signup", async (req: Request, res: Response) => {
       return res.status(400).json({ error: "Please provide a valid email address (e.g. name@example.com)" });
     }
 
-    if (typeof password !== "string" || password.length < 8) {
-      return res.status(400).json({ error: "Password must be at least 8 characters long" });
+    const passwordError = validateStrongPassword(password, {
+      name: cleanName,
+      email: cleanEmail,
+    });
+    if (passwordError) {
+      return res.status(400).json({ error: passwordError });
     }
 
     const existing = await pool.query(
@@ -40,6 +45,16 @@ router.post("/signup", async (req: Request, res: Response) => {
     );
     if (existing.rows.length > 0) {
       return res.status(400).json({ error: "An account with this email already exists" });
+    }
+
+    // Enforce uniqueness across existing accounts
+    const existingPasswords = await pool.query("SELECT password FROM users");
+    for (const row of existingPasswords.rows) {
+      if (await bcrypt.compare(password, row.password)) {
+        return res.status(400).json({
+          error: "Please choose a unique password that is not already in use",
+        });
+      }
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);

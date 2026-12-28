@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ThemeProvider } from "../context/ThemeContext";
 import "../global.css";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import LaunchSplashOverlay from "../components/LaunchSplashOverlay";
 
 // Screens a web reload (or deep link) may stay on when signed in.
 const SIGNED_IN_PATHS = [
@@ -19,9 +20,13 @@ export default function RootLayout() {
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
   const [hasSeenOnboarding, setHasSeenOnboarding] = useState<boolean | null>(null);
   const [pendingProfileSetup, setPendingProfileSetup] = useState<boolean | null>(null);
+  const [showLaunchSplash, setShowLaunchSplash] = useState(true);
   const router = useRouter();
   // The path the app was opened on; later navigation must not re-run the redirect.
   const openedOn = useRef(usePathname());
+
+  const routesReady =
+    isLoggedIn !== null && hasSeenOnboarding !== null && pendingProfileSetup !== null;
 
   useEffect(() => {
     // Check auth, onboarding and pending profile setup flags
@@ -67,6 +72,12 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ThemeProvider>
         <Stack screenOptions={{ headerShown: false }} />
+        {showLaunchSplash && (
+          <LaunchSplashOverlay
+            ready={routesReady}
+            onFinish={() => setShowLaunchSplash(false)}
+          />
+        )}
       </ThemeProvider>
     </GestureHandlerRootView>
   );
